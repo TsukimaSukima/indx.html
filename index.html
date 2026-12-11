@@ -159,13 +159,21 @@
   .btn-danger:hover {
     background: #742a2a;
   }
+  .btn-watch {
+    background: #1a202c;
+    border: 1px solid #4a5568;
+    color: #fff;
+  }
+  .btn-watch:hover {
+    background: #2d3748;
+  }
   .btn-outline {
     background: #fff;
     color: var(--primary);
     border: 1px solid var(--primary);
   }
   .hidden {
-    display: none;
+    display: none !important;
   }
   .result-badge {
     display: inline-block;
@@ -204,6 +212,31 @@
     font-weight: bold;
     margin-bottom: 6px;
   }
+  .experience-box {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--primary);
+    padding: 18px;
+    margin-top: 24px;
+    border-radius: 4px;
+  }
+  .experience-tag {
+    display: inline-block;
+    background: var(--primary);
+    color: #fff;
+    font-size: 0.75rem;
+    padding: 3px 8px;
+    border-radius: 2px;
+    margin-bottom: 8px;
+  }
+  .experience-quote {
+    font-size: 0.9rem;
+    color: #2d3748;
+    background: #fff;
+    padding: 12px 14px;
+    border-left: 3px solid #a0aec0;
+    margin: 10px 0 14px;
+  }
   .contract-log {
     background: #1a202c;
     color: #e2e8f0;
@@ -239,9 +272,19 @@
   .sponsor-tag {
     background: #fff;
     border: 1px solid #cbd5e0;
-    padding: 4px 10px;
-    border-radius: 2px;
-    font-size: 0.72rem;
+    padding: 8px 12px;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    cursor: pointer;
+    color: var(--primary);
+    font-weight: 600;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .sponsor-tag:hover,
+  .sponsor-tag:focus-visible {
+    background: var(--primary);
+    color: #fff;
   }
   .disclaimer {
     max-width: 720px;
@@ -250,6 +293,39 @@
     padding-top: 15px;
     font-size: 0.7rem;
     color: #718096;
+  }
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.65);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 15px;
+    box-sizing: border-box;
+  }
+  .modal-content {
+    background: #fff;
+    max-width: 500px;
+    width: 100%;
+    border-radius: 6px;
+    padding: 22px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+    border-top: 5px solid var(--primary);
+  }
+  .lock-notice {
+    background: #1a202c;
+    color: #fc8181;
+    font-family: monospace;
+    font-size: 0.8rem;
+    padding: 10px 12px;
+    border-radius: 4px;
+    margin-top: 14px;
+  }
+  @media (max-width: 480px) {
+    .card { padding: 20px 16px; }
+    .options { grid-template-columns: 1fr; }
   }
 </style>
 </head>
@@ -298,6 +374,7 @@
       あなたの回答傾向は、当公社が求める「高順応性」の基準を満たしています。このまま専属モニターへの正式申し込み（仮契約手続き）へ進むことが可能です。
     </div>
     <button type="button" class="btn btn-danger" onclick="showApplyForm()">▶ 専属モニター仮契約・申し込み手続きへ進む</button>
+    <a id="pass-pv-btn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-watch">▶ 先行モニター「月街 綴」の観察記録映像（PV）を見る</a>
     <a id="share-pass-btn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline">X（旧Twitter）で審査結果を共有する</a>
   </div>
 
@@ -310,6 +387,15 @@
       <ol id="fail-reasons" style="margin:0; padding-left:20px;"></ol>
     </div>
     <p style="font-weight:bold; font-size:0.95rem;">これらを自己修正、または補完してから再度お試しください。</p>
+    <div class="experience-box">
+      <span class="experience-tag">参考資料：現役モニター合格体験記</span>
+      <strong>第16種：特命・専属広報エージェント／月街 綴（大学生）</strong>
+      <blockquote class="experience-quote">
+        「最初は怪しいサイトかなと思ったんですけど、ダメ元で受けたらなぜか合格してしまいました（笑）。支給品も毎回すごく不思議なものばかりで、報酬も破格なので毎日充実してます！適性に落ちた人も、まずは僕の活動記録を観察してみてください！」
+      </blockquote>
+      <p>※あなたは現在「外部観察者」として、先行稼働中モニターの記録映像を閲覧することが許可されています。</p>
+    </div>
+    <a id="fail-pv-btn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-watch">▶ 観察対象「月街 綴」の記録映像（PV）を観察する</a>
     <button type="button" class="btn" onclick="resetExam()">思考を修正して再審査を受ける</button>
     <a id="share-fail-btn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline">X（旧Twitter）で不適合通知を共有する</a>
   </div>
@@ -322,35 +408,47 @@
       <input type="text" id="applicant-name" placeholder="例：月街 綴">
     </div>
     <div class="form-group">
-      <label class="title">選出モニター区分</label>
+      <label class="title" for="applicant-job">選出モニター区分</label>
       <input type="text" id="applicant-job" readonly style="background:#edf2f7; font-weight:bold;">
     </div>
     <div class="form-group">
+      <label class="title" for="applicant-area">支給品受取希望エリア</label>
+      <select id="applicant-area">
+        <option value="現実領域・関東管区">現実領域・関東管区</option>
+        <option value="現実領域・関西管区">現実領域・関西管区</option>
+        <option value="現実領域・その他国内管区">現実領域・その他国内管区</option>
+        <option value="エデン新興経済域（直接受領）">エデン新興経済域（直接受領）</option>
+      </select>
+    </div>
+    <div class="form-group">
       <label style="font-size:0.85rem; cursor:pointer;">
-        <input type="checkbox" id="agree-check"> 業務上知り得たエデン新興経済域の機密を口外しないこと、および契約締結後の自己都合による解除ができないことに同意します。
+        <input type="checkbox" id="agree-check"> 上記内容で仮契約を締結する（取消不可）
       </label>
     </div>
-    <button type="button" class="btn btn-danger" onclick="submitApplication()">同意して契約を確定する</button>
+    <div class="notice-box">これはフィクション作品内の演出です。入力内容はこのページ内でのみ使用し、送信・保存されません。実際の契約や支給品発送は行われません。</div>
+    <button type="button" class="btn btn-danger" onclick="submitApplication()">同意して仮契約を締結する</button>
   </div>
 
   <div id="step-complete" class="card hidden">
-    <h2 style="color:var(--danger); border-color:var(--danger);">仮契約受理完了</h2>
+    <span class="result-badge badge-pass">仮契約締結完了（REGISTERED）</span>
+    <h2 style="color:var(--danger); border-color:var(--danger);">モニター個体登録が完了しました</h2>
+    <p>以下の識別ログを保管し、初回支給品の到着および広報エージェントからの定期連絡をお待ちください。</p>
     <div class="contract-log" id="contract-log-text"></div>
-    <p style="font-size:0.85rem; margin-top:15px;">※今後の支給品レビューおよび業務連絡は、公式広報窓口（月街 綴）の記録映像およびXアカウントにて随時通達されます。</p>
-    <a id="share-complete-btn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline">X（旧Twitter）で契約完了を報告する</a>
+    <a id="complete-pv-btn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-watch">▶ 同期モニター「月街 綴」の記録映像（PV）へアクセス</a>
+    <button type="button" class="btn btn-outline" onclick="resetExam()">トップ画面へ戻る</button>
   </div>
 
 </div>
 
 <footer>
   <div class="sponsors">
-    <div class="sponsors-title">【協賛・提携機関（エデン新興経済域 開発コンソーシアム）】</div>
+    <div class="sponsors-title">【協賛・提携機関（※タップで機関概要を表示）】</div>
     <div class="sponsor-grid">
-      <span class="sponsor-tag">アストラル製薬株式会社</span>
-      <span class="sponsor-tag">境界リアルティ開発株式会社</span>
-      <span class="sponsor-tag">エデン・トランジット観光公社</span>
-      <span class="sponsor-tag">聖域都市サンクチュアリ・ノヴァ 広報局</span>
-      <span class="sponsor-tag">国立意識統合研究所</span>
+      <button type="button" class="sponsor-tag" onclick="openSponsorModal(0)">アストラル製薬株式会社</button>
+      <button type="button" class="sponsor-tag" onclick="openSponsorModal(1)">境界リアルティ開発株式会社</button>
+      <button type="button" class="sponsor-tag" onclick="openSponsorModal(2)">エデン・トランジット観光公社</button>
+      <button type="button" class="sponsor-tag" onclick="openSponsorModal(3)">聖域都市サンクチュアリ・ノヴァ 広報局</button>
+      <button type="button" class="sponsor-tag" onclick="openSponsorModal(4)">国立意識統合研究所</button>
     </div>
   </div>
   <div class="disclaimer">
@@ -358,165 +456,217 @@
   </div>
 </footer>
 
+<div id="sponsor-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-sponsor-name" onclick="if (event.target === this) closeSponsorModal()">
+  <div class="modal-content">
+    <h2 id="modal-sponsor-name"></h2>
+    <p id="modal-sponsor-desc"></p>
+    <div id="modal-sponsor-items" class="notice-box"></div>
+    <div class="lock-notice">[ACCESS DENIED] 機関詳細データベースおよび機密仕様書は「専属モニター専用回線」からのみ閲覧可能です。</div>
+    <button type="button" id="sponsor-modal-close" class="btn btn-outline" onclick="closeSponsorModal()">閉じる</button>
+  </div>
+</div>
+
 <script>
+// PV公開後、ここにYouTubeのPV URLを設定してください。
+const PV_URL = "https://www.youtube.com/";
 const questions = [
-  { text: "Q1. 現在の社会構造や労働環境に対して、強い違和感や生きづらさを感じることがある。", axis: "escape" },
-  { text: "Q2. 理由が説明されない業務であっても、報酬が相場より著しく高ければ迷わず引き受ける。", axis: "obedience" },
-  { text: "Q3. 自分の感情や過去の記憶の一部を削除できるとしたら、対価次第で売却しても構わない。", axis: "detachment" },
-  { text: "Q4. 親しい友人や家族と突然連絡が取れなくなっても、数週間は気にせず日常生活を送れる。", axis: "isolation" },
-  { text: "Q5. 「あなただけが特別に選ばれた」と言われると、相手の意図を疑う前に嬉しさを感じる。", axis: "obedience" },
-  { text: "Q6. 深夜、誰もいない部屋で視線を感じたり、見知らぬ通知が届いたりしても冷静でいられる。", axis: "secrecy" },
-  { text: "Q7. 既存の常識や法律よりも、自分が所属するコミュニティの独自ルールを優先すべきだと思う。", axis: "detachment" },
-  { text: "Q8. 体調や精神にわずかな変化が起きても、「成長や適応の過程だ」と前向きに解釈できる。", axis: "escape" },
-  { text: "Q9. 守秘義務を課された場合、たとえ身内であっても一切の情報を漏らさず隠し通せる。", axis: "secrecy" },
-  { text: "Q10. 現在の人生をリセットし、全く別の経済圏・価値観の中で生き直すことに抵抗がない。", axis: "isolation" }
+  { q: "Q1. 説明書の読めない高額な支給品が自宅に届いた場合、どうしますか？", opts: ["すぐ開封して試す", "成分や構造を調べる", "誰かに相談・共有する", "放置して様子を見る"] },
+  { q: "Q2. 1分以上の長い文章や動画を見る際、どのように感じますか？", opts: ["倍速・スキップが必須", "結論だけ先に知りたい", "じっくり考察したい", "特に苦にならない"] },
+  { q: "Q3. SNSで他人の「ルール違反」や「炎上」を見かけた時の行動は？", opts: ["徹底的に拡散・指摘する", "裏で観察して楽しむ", "自分も正義感を表明する", "無関心でスルーする"] },
+  { q: "Q4. 「周囲と全く同じ普通であること」に安心感を覚えますか？", opts: ["強く安心する", "ある程度は合わせる", "むしろ逸脱したい", "普通に興味がない"] },
+  { q: "Q5. 「立入禁止」の看板の先に、誰も知らない景色があると言われたら？", opts: ["迷わず足を踏み入れる", "報酬が出るなら行く", "遠くから撮影だけする", "規則を守って引き返す"] },
+  { q: "Q6. あなたの睡眠時間や食事の時間を「完全自動化」できるとしたら？", opts: ["最高に効率的だと思う", "試してみたい", "人間らしさが失われそう", "絶対に拒否する"] },
+  { q: "Q7. 自分の「嫌な記憶」や「感情データ」が高値で売れるとしたら？", opts: ["喜んで売却する", "条件次第で売る", "一部だけ残して売る", "売る気はない"] },
+  { q: "Q8. 誰にも知られずに大金を得るのと、全員に称賛されるの、どちらを選びますか？", opts: ["全員からの称賛・承認", "誰にも知られず大金", "両方手に入れる", "どちらも興味がない"] },
+  { q: "Q9. 見知らぬ閉鎖コミュニティに「選ばれた人間」として招待されたら？", opts: ["優越感を持って参加する", "潜入調査として参加する", "様子を見てから決める", "即座にブロックする"] },
+  { q: "Q10. この審査自体が「あなたの思考を誘導する実験」だとしたらどう思いますか？", opts: ["むしろ歓迎・協力したい", "面白そうだから乗る", "少し不気味だが気になる", "今すぐページを閉じる"] }
 ];
-
-const axisNames = {
-  obedience: "指示に対する無批判な従順性",
-  detachment: "自我・既存倫理からの切り離し能力",
-  escape: "現行社会への諦観・新環境への渇望",
-  isolation: "孤立耐性・人間関係の希薄さ",
-  secrecy: "完全な秘密保持・隠蔽適性"
-};
-
-const jobs16 = [
-  { code: "EAPC-01", title: "第1種：未承認薬品モニター", desc: "協賛：アストラル製薬株式会社。試作錠剤の継続的な服用と、感情の揺らぎの変化に関するモニターを行っていただきます。" },
-  { code: "EAPC-02", title: "第2種：特殊環境不動産モニター", desc: "協賛：境界リアルティ開発株式会社。一般基準とは異なる間取り・規約を持つ特殊物件での居住モニターを行っていただきます。" },
-  { code: "EAPC-03", title: "第3種：越境旅行・視察モニター", desc: "協賛：エデン・トランジット観光公社。立入制限区域の境界線付近への渡航および、未知の環境に対する好奇心の許容量テストを行っていただきます。" },
-  { code: "EAPC-04", title: "第4種：閉鎖サークル適応モニター", desc: "協賛：国立意識統合研究所。独自の言語ルールと同調基準を持つ閉鎖コミュニティへの参加モニターを行っていただくことができます。" },
-  { code: "EAPC-05", title: "第5種：宗教都市・教義実践モニター", desc: "協賛：聖域都市サンクチュアリ・ノヴァ 広報局。新興教義の実践と、不安解消プログラムの体験モニターを行っていただきます。" },
-  { code: "EAPC-06", title: "第6種：試作生活家電・端末モニター", desc: "協賛：国立意識統合研究所。視線や心拍を常時計測する試作家電を自室に導入し、生活効率化のモニターを行っていただきます。" },
-  { code: "EAPC-07", title: "第7種：代替栄養・味覚制御モニター", desc: "協賛：アストラル製薬株式会社。最適化された完全栄養食品の試食と、新たな食事の形態の体験モニターを行っていただきます。" },
-  { code: "EAPC-08", title: "第8種：承認欲求・数値依存モニター", desc: "協賛：国立意識統合研究所。他者からの評価数値と神経伝達物質を直結させ、常時承認状態を作り出すシステムのモニターを行っていただきます。" },
-  { code: "EAPC-09", title: "第9種：記憶・感情データ売却モニター", desc: "協賛：国立意識統合研究所。専用端末を用いた不快な記憶の抽出および、感情データの譲渡に関するモニターを行っていただきます。" },
-  { code: "EAPC-10", title: "第10種：逸脱者監視・正義還元モニター", desc: "協賛：対環境適応推進公社。他者の些細な過ちやマナー違反を発見・通報することで報酬と正義感を得る、市民監視モニターを行っていただきます。" },
-  { code: "EAPC-11", title: "第11種：高頻度刺激・報酬系最適化モニター", desc: "協賛：アストラル製薬株式会社。数秒単位の連続的な快楽刺激を脳へ直接供給し、退屈と長考を完全に排除する体験モニターを行っていただきます。" },
-  { code: "EAPC-12", title: "第12種：睡眠・夢境同期モニター", desc: "協賛：アストラル製薬株式会社。就寝中の低周波音声受信と、覚醒直後の夢の記録に関するモニターを行っていただきます。" },
-  { code: "EAPC-13", title: "第13種：標準化矯正・平均値適応モニター", desc: "協賛：聖域都市サンクチュアリ・ノヴァ 広報局。個人の突出した個性や違和感を『異常値』として削ぎ落とし、誰もが安心する『完璧な普通』へと矯正するモニターを行っていただきます。" },
-  { code: "EAPC-14", title: "第14種：極限効率化・余白排除モニター", desc: "協賛：エデン・トランジット観光公社。人生における無駄な時間と迷いをすべてAIの最適解に委ねる、完全効率化生活のモニターを行っていただきます。" },
-  { code: "EAPC-15", title: "第15種：残留物・回収処理モニター", desc: "協賛：境界リアルティ開発株式会社。契約を終了した前任モニターの私物および記録デバイスの回収モニターを行っていただきます。" },
-  { code: "EAPC-16", title: "第16種：特命・専属広報エージェント", desc: "協賛：対環境適応推進公社。支給品の公開レビューおよび新たな適性候補者の勧誘を行う、特命広報モニターを行っていただきます。" }
+const jobs = [
+  { code: "EAPC-01", title: "第1種：未承認薬品モニター", org: "アストラル製薬株式会社", desc: "新規合成された知覚拡張・感情調律サプリメントの日常摂取および生体反応ログの提出業務。" },
+  { code: "EAPC-02", title: "第2種：特殊環境不動産モニター", org: "境界リアルティ開発株式会社", desc: "空間歪曲率および残響ノイズが基準値を超える管理物件での一定期間居住・記録業務。" },
+  { code: "EAPC-03", title: "第3種：越境旅行・視察モニター", org: "エデン・トランジット観光公社", desc: "一般地図に記載のない立入制限区域および境界線付近への単独視察と記録撮影業務。" },
+  { code: "EAPC-04", title: "第4種：閉鎖サークル適応モニター", org: "国立意識統合研究所", desc: "外部通信を遮断した限定コミュニティ内での同調圧力および集団心理変容の観察業務。" },
+  { code: "EAPC-05", title: "第5種：宗教都市・教義実践モニター", org: "聖域都市サンクチュアリ・ノヴァ 広報局", desc: "新興聖域都市における独自規範・日課の忠実な実践と幸福度スコアの定期報告業務。" },
+  { code: "EAPC-06", title: "第6種：試作生活家電・端末モニター", org: "国立意識統合研究所", desc: "使用者の行動予測アルゴリズムを搭載したプロトタイプ端末の常時携帯・生体同期業務。" },
+  { code: "EAPC-07", title: "第7種：代替栄養・味覚制御モニター", org: "アストラル製薬株式会社", desc: "食事時間を極限まで削減する高密度完全栄養ペーストの継続摂取および味覚喪失テスト。" },
+  { code: "EAPC-08", title: "第8種：承認欲求・数値依存モニター", org: "国立意識統合研究所", desc: "リアルタイムで変動する自己評価スコアを常時視認した状態での精神安定性計測業務。" },
+  { code: "EAPC-09", title: "第9種：記憶・感情データ売却モニター", org: "国立意識統合研究所", desc: "専用デバイスを用いた特定感情・エピソード記憶の抽出およびデータマーケットへの供出業務。" },
+  { code: "EAPC-10", title: "第10種：逸脱者監視・正義還元モニター", org: "対環境適応推進公社", desc: "ネットワーク上の規範逸脱者を特定・通報し、社会的制裁スコアを還元する監視業務。" },
+  { code: "EAPC-11", title: "第11種：高頻度刺激・報酬系最適化モニター", org: "アストラル製薬株式会社", desc: "数秒単位で切り替わる超高密度視覚・聴覚刺激の連続視聴によるドーパミン耐性テスト。" },
+  { code: "EAPC-12", title: "第12種：睡眠・夢境同期モニター", org: "アストラル製薬株式会社", desc: "睡眠中の脳波を外部サーバーと同期し、共有夢空間への接続安定性を検証する業務。" },
+  { code: "EAPC-13", title: "第13種：標準化矯正・平均値適応モニター", org: "聖域都市サンクチュアリ・ノヴァ 広報局", desc: "言動・嗜好・生活リズムをすべて都市平均値へ矯正するプログラムの実践業務。" },
+  { code: "EAPC-14", title: "第14種：極限効率化・余白排除モニター", org: "エデン・トランジット観光公社", desc: "1日の行動を秒単位でスケジュール管理し、無駄な思考・余白時間を完全排除する実証業務。" },
+  { code: "EAPC-15", title: "第15種：残留物・回収処理モニター", org: "境界リアルティ開発株式会社", desc: "他モニターの契約解除後に残された未回収支給品および記録媒体の現地回収業務。" },
+  { code: "EAPC-16", title: "第16種：特命・専属広報エージェント", org: "対環境適応推進公社", desc: "現実領域における当公社の活動記録発信および新規モニター候補者のスカウト広報業務。" }
 ];
+const failReasonsPool = [
+  "未知の事象に対する過剰な警戒心（順応性不足）",
+  "「普通」という幻想への不必要な執着",
+  "報酬系刺激に対する耐性値の低さ",
+  "自己犠牲的貢献意欲の欠如",
+  "規範逸脱者に対する監視・通報意識の不足",
+  "時間効率（タイパ）最適化への抵抗感",
+  "承認欲求の外部依存スコア未達",
+  "境界領域への好奇心・越境衝動の欠如"
+];
+const sponsorsData = [
+  { name: "アストラル製薬株式会社", desc: "人間の知覚・睡眠・味覚・報酬系を最適化する次世代生体調整薬および代替栄養食品の研究開発機関。", items: "主な支給品：知覚拡張サプリ、高密度完全栄養ペースト、夢境同期カプセル" },
+  { name: "境界リアルティ開発株式会社", desc: "都市空間の余白や境界領域に存在する特殊物件の管理・運営、および環境適応テスト用居住区の提供。", items: "主な支給品：特殊管理物件鍵、空間ノイズ測定器、残留物回収キット" },
+  { name: "エデン・トランジット観光公社", desc: "未登録エリアへの越境視察ツアーの企画、および移動・行動時間の極限効率化システムの推進。", items: "主な支給品：立入制限区域通行証、秒単位行動管理端末" },
+  { name: "聖域都市サンクチュアリ・ノヴァ 広報局", desc: "完全なる平均値と調和を実現したモデル都市の運営、および標準化矯正プログラムの普及広報。", items: "主な支給品：標準化生活規範マニュアル、平均値矯正ウェア" },
+  { name: "国立意識統合研究所", desc: "個人の記憶・感情データの数値化、集団同調心理の解析、および次世代意識接続端末の開発。", items: "主な支給品：プロトタイプ予測端末、感情データ抽出ユニット" }
+];
+let selectedJob = null;
+let modalTrigger = null;
 
 const qContainer = document.getElementById("questions-container");
-questions.forEach((q, idx) => {
-  const div = document.createElement("div");
-  div.className = "question-item";
-  div.innerHTML = `
-    <div class="q-text">${q.text}</div>
-    <div class="options">
-      <label><input type="radio" name="q${idx}" value="3"> 強く同意する</label>
-      <label><input type="radio" name="q${idx}" value="2"> やや同意する</label>
-      <label><input type="radio" name="q${idx}" value="1"> あまり同意しない</label>
-      <label><input type="radio" name="q${idx}" value="0"> 全く同意しない</label>
-    </div>
-  `;
-  qContainer.appendChild(div);
+questions.forEach((question, questionIndex) => {
+  const item = document.createElement("div");
+  item.className = "question-item";
+  const text = document.createElement("div");
+  text.className = "q-text";
+  text.textContent = question.q;
+  const options = document.createElement("div");
+  options.className = "options";
+  question.opts.forEach((option, optionIndex) => {
+    const label = document.createElement("label");
+    const input = document.createElement("input");
+    input.type = "radio";
+    input.name = `q${questionIndex}`;
+    input.value = String(optionIndex);
+    label.append(input, document.createTextNode(` ${option}`));
+    options.appendChild(label);
+  });
+  item.append(text, options);
+  qContainer.appendChild(item);
 });
-
-let selectedJob = null;
 
 function evaluateExam() {
   const ageInput = document.getElementById("age");
-  const age = parseInt(ageInput.value, 10);
-  if (!age || age < 15) {
-    alert("正確な年齢（15歳以上）を入力してください。");
+  const age = Number(ageInput.value);
+  if (!Number.isInteger(age) || age < 15 || age > 99) {
+    alert("年齢（15歳以上99歳以下）を入力してください。");
     ageInput.focus();
     return;
   }
 
-  let scores = { obedience: 0, detachment: 0, escape: 0, isolation: 0, secrecy: 0 };
-  let totalScore = 0;
-  let answerHash = 0;
-
+  const answers = [];
   for (let i = 0; i < questions.length; i++) {
     const selected = document.querySelector(`input[name="q${i}"]:checked`);
     if (!selected) {
       alert(`未回答の設問があります（Q${i + 1}）。すべての設問に回答してください。`);
       return;
     }
-    const val = parseInt(selected.value, 10);
-    scores[questions[i].axis] += val;
-    totalScore += val;
-    answerHash = (answerHash * 3 + val + age) % 16;
+    answers.push(Number(selected.value));
   }
 
+  const score = answers.reduce((total, answer) => total + (3 - answer), 0);
   document.getElementById("step-exam").classList.add("hidden");
-
-  const minAxisScore = Math.min(...Object.values(scores));
-  if (totalScore >= 22 && minAxisScore >= 2) {
-    selectedJob = jobs16[answerHash];
-    document.getElementById("pass-code").textContent = `適合コード：${selectedJob.code} / 総合適応率：${Math.round((totalScore / 30) * 100)}%`;
+  if (score >= 18) {
+    const jobIndex = (answers.reduce((total, answer) => total + answer, 0) + age) % jobs.length;
+    selectedJob = jobs[jobIndex];
+    document.getElementById("pass-code").textContent = `適合コード：${selectedJob.code}（提携：${selectedJob.org}）`;
     document.getElementById("pass-job-title").textContent = selectedJob.title;
     document.getElementById("pass-job-desc").textContent = selectedJob.desc;
-
-    const shareText = encodeURIComponent(`【対環境適応推進公社 適性審査】\n判定：適性あり（${selectedJob.title}）\nエデン新興経済域の専属モニター候補に選出されました。\n#対環境適応推進公社 #ARG`);
-    document.getElementById("share-pass-btn").href = `https://twitter.com/intent/tweet?text=${shareText}`;
+    document.getElementById("pass-pv-btn").href = PV_URL;
+    const shareText = encodeURIComponent(`【適性審査結果：合格】\n対環境適応推進公社の審査を通過し、『${selectedJob.title}』に選出されました。\n#対環境適応推進公社 #月街綴`);
+    document.getElementById("share-pass-btn").href = `https://twitter.com/intent/tweet?text=${shareText}&url=${encodeURIComponent(location.href)}`;
     document.getElementById("step-pass").classList.remove("hidden");
   } else {
-    const sortedAxes = Object.entries(scores).sort((a, b) => a[1] - b[1]).slice(0, 3);
-    const failList = document.getElementById("fail-reasons");
-    failList.innerHTML = "";
-    sortedAxes.forEach(([axisKey, val]) => {
-      const deficit = Math.max(0, Math.round(((6 - val) / 6) * 100));
-      const li = document.createElement("li");
-      li.textContent = `${axisNames[axisKey]}（基準値より -${deficit}% 不足）`;
-      failList.appendChild(li);
-    });
-
-    const shareText = encodeURIComponent(`【対環境適応推進公社 適性審査】\n判定：不適合（REJECTED）\n「これらを自己修正、または補完してから再度お試しください。」\n#対環境適応推進公社 #ARG`);
-    document.getElementById("share-fail-btn").href = `https://twitter.com/intent/tweet?text=${shareText}`;
+    const shuffled = [...failReasonsPool];
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    const list = document.getElementById("fail-reasons");
+    list.replaceChildren(...shuffled.slice(0, 3).map((reason) => {
+      const item = document.createElement("li");
+      item.textContent = reason;
+      return item;
+    }));
+    document.getElementById("fail-pv-btn").href = PV_URL;
+    const shareText = encodeURIComponent(`【適性審査結果：不合格】\n不足項目「${shuffled[0]}」によりモニター選出対象外となりました…。\n#対環境適応推進公社 #月街綴`);
+    document.getElementById("share-fail-btn").href = `https://twitter.com/intent/tweet?text=${shareText}&url=${encodeURIComponent(location.href)}`;
     document.getElementById("step-fail").classList.remove("hidden");
   }
-
-  window.scrollTo(0, 0);
-}
-
-function resetExam() {
-  document.getElementById("step-fail").classList.add("hidden");
-  document.getElementById("step-exam").classList.remove("hidden");
-  window.scrollTo(0, 0);
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 function showApplyForm() {
+  if (!selectedJob) return;
   document.getElementById("step-pass").classList.add("hidden");
   document.getElementById("applicant-job").value = `${selectedJob.code}｜${selectedJob.title}`;
   document.getElementById("step-apply").classList.remove("hidden");
-  window.scrollTo(0, 0);
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 function submitApplication() {
+  if (!selectedJob) {
+    alert("審査結果を確認してからお申し込みください。");
+    return;
+  }
   const name = document.getElementById("applicant-name").value.trim();
-  const agreed = document.getElementById("agree-check").checked;
   if (!name) {
     alert("登録呼称を入力してください。");
+    document.getElementById("applicant-name").focus();
     return;
   }
-  if (!agreed) {
-    alert("契約条件への同意チェックが必要です。");
+  if (!document.getElementById("agree-check").checked) {
+    alert("仮契約への同意が必要です。");
     return;
   }
 
-  const randomId = Math.floor(100000 + Math.random() * 900000);
-  const now = new Date().toLocaleString("ja-JP");
+  const area = document.getElementById("applicant-area").value;
+  const receiptId = `EAPC-${Math.floor(100000 + Math.random() * 900000)}`;
+  const log = [
+    "[SIMULATION ONLY - NOT A REAL CONTRACT]",
+    `受付番号 : ${receiptId}`,
+    `締結日時 : ${new Date().toLocaleString("ja-JP")}`,
+    `登録呼称 : ${name}`,
+    `配属管区 : ${area}`,
+    `認定職種 : ${selectedJob.title}`,
+    `提携機関 : ${selectedJob.org}`,
+    "状態 : フィクション内の仮登録（入力内容は送信・保存されません）"
+  ].join("\n");
+  document.getElementById("contract-log-text").textContent = log;
+  document.getElementById("complete-pv-btn").href = PV_URL;
   document.getElementById("step-apply").classList.add("hidden");
-
-  document.getElementById("contract-log-text").innerHTML =
-    `&gt; SYSTEM: EDEN-EAPC-GATEWAY v4.2<br>` +
-    `&gt; TIMESTAMP: ${now}<br>` +
-    `&gt; APPLICANT: ${name}<br>` +
-    `&gt; ASSIGNED_ROLE: ${selectedJob.title}<br>` +
-    `&gt; CONTRACT_ID: EAPC-2027-${randomId}<br>` +
-    `&gt; STATUS: <span style="color:#68d391;">ACTIVE (IRREVOCABLE / 解除不可)</span><br><br>` +
-    `個体データの登録および初回支給品の発送手配が完了しました。<br>` +
-    `公式広報窓口（月街 綴）の記録映像を確認し、業務開始に備えてください。`;
-
-  const shareText = encodeURIComponent(`【仮契約受理】\n受付番号：EAPC-2027-${randomId}\n「${selectedJob.title}」としての契約が確定しました。（※解除不可）\n#対環境適応推進公社 #エデン新興経済域 #ARG`);
-  document.getElementById("share-complete-btn").href = `https://twitter.com/intent/tweet?text=${shareText}`;
   document.getElementById("step-complete").classList.remove("hidden");
-  window.scrollTo(0, 0);
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
+
+function resetExam() {
+  ["step-pass", "step-fail", "step-apply", "step-complete"].forEach((id) => {
+    document.getElementById(id).classList.add("hidden");
+  });
+  document.getElementById("step-exam").classList.remove("hidden");
+  document.getElementById("applicant-name").value = "";
+  document.getElementById("agree-check").checked = false;
+  selectedJob = null;
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function openSponsorModal(index) {
+  const sponsor = sponsorsData[index];
+  if (!sponsor) return;
+  modalTrigger = document.activeElement;
+  document.getElementById("modal-sponsor-name").textContent = sponsor.name;
+  document.getElementById("modal-sponsor-desc").textContent = sponsor.desc;
+  document.getElementById("modal-sponsor-items").textContent = sponsor.items;
+  document.getElementById("sponsor-modal").classList.remove("hidden");
+  document.getElementById("sponsor-modal-close").focus();
+}
+
+function closeSponsorModal() {
+  document.getElementById("sponsor-modal").classList.add("hidden");
+  if (modalTrigger instanceof HTMLElement) modalTrigger.focus();
+}
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && !document.getElementById("sponsor-modal").classList.contains("hidden")) {
+    closeSponsorModal();
+  }
+});
 </script>
 </body>
 </html>

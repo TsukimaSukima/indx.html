@@ -262,9 +262,9 @@
   }
   .cert-notice {
     font-size: 0.85rem;
-    color: #4ade80;
-    background: rgba(74, 222, 128, 0.08);
-    border: 1px dashed #4ade80;
+    color: #5EEAD4;
+    background: rgba(43, 122, 120, 0.15);
+    border: 1px dashed #2B7A78;
     padding: 10px 14px;
     margin: 14px 0;
     border-radius: 4px;
@@ -931,7 +931,7 @@ function shareCertToX() {
   const idText = document.getElementById("cert-id").textContent;
   const rankText = document.getElementById("cert-rank").textContent;
   const siteUrl = "https://tsukimasukima.github.io/indx.html/pass.html";
-  const shareText = `【専属モニター証明証 発行】\n個体ID：${idText}\n認定等級：${rankText}\n\n#月街綴2027\n${siteUrl}`;
+  const shareText = `【専属モニター証明証 発行】\n個体ID：${idText}\n認定等級：${rankText}\n\n#エデン適応記録所\n${siteUrl}`;
 
   window.location.href = `https://x.com/intent/tweet?text=${encodeURIComponent(shareText)}`;
 }
@@ -944,7 +944,7 @@ function shareFailToX() {
     (item) => item.textContent.trim()
   );
   const rejectUrl = "https://tsukimasukima.github.io/indx.html/reject.html";
-  const shareText = `【審査結果：不適格】\n参考査定額：${reward}\nあなたは受験者全体の「${rank}」です。\n不足条項：\n${reasons.join("\n")}\n\n#月街綴2027\n${rejectUrl}`;
+  const shareText = `【審査結果：不適格】\n参考査定額：${reward}\nあなたは受験者全体の「${rank}」です。\n不足条項：\n${reasons.join("\n")}\n\n#エデン適応記録所\n${rejectUrl}`;
 
   window.location.href = `https://x.com/intent/tweet?text=${encodeURIComponent(shareText)}`;
 }

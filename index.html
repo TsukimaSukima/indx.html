@@ -881,6 +881,7 @@ function evaluateExam() {
     setAssessmentMetrics(true);
     document.getElementById("step-pass").classList.remove("hidden");
   } else {
+    applyReasonsToRejectCard();
     document.getElementById("fail-pv-btn").href = PV_URL;
     setAssessmentMetrics(false);
     document.getElementById("step-fail").classList.remove("hidden");
@@ -943,6 +944,19 @@ function shareCertToX() {
   const shareText = `【専属モニター証明証 発行】\n個体ID：${idText}\n認定等級：${rankText}\n\n#月街綴2027\n${siteUrl}`;
 
   window.location.href = `https://x.com/intent/post?text=${encodeURIComponent(shareText)}`;
+}
+
+function applyReasonsToRejectCard(missingItems) {
+  const defaults = [
+    "現代常識への過度な適応",
+    "未知事象に対する防衛反応の過剰",
+    "日常規範からの逸脱耐性の欠如"
+  ];
+
+  for (let i = 0; i < defaults.length; i++) {
+    const text = missingItems?.[i] || defaults[i];
+    document.getElementById(`reject-item-${i + 1}`).textContent = `・${text}`;
+  }
 }
 
 function resetExam() {

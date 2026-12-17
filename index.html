@@ -183,6 +183,17 @@
   .assessment-box.qualified p {
     margin: 4px 0;
   }
+  .assessment-box.rejected {
+    margin: 20px 0;
+    padding: 14px 16px;
+    background: #fff5f5;
+    border: 1px solid #fc8181;
+    border-radius: 4px;
+    color: #742a2a;
+  }
+  .assessment-box.rejected p {
+    margin: 4px 0;
+  }
   .action-buttons {
     display: grid;
     gap: 10px;
@@ -220,6 +231,8 @@
     background: #fff;
     border: 1px solid var(--primary);
     color: var(--primary);
+    cursor: pointer;
+    font-family: inherit;
   }
   .hidden {
     display: none !important;
@@ -450,9 +463,15 @@
       </blockquote>
       <p>※あなたは現在「外部観察者」として、先行稼働中モニターの記録映像を閲覧することが許可されています。</p>
     </div>
-    <a id="fail-pv-btn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-watch">▶ 観察対象「月街 綴」の記録映像（PV）を観察する</a>
+    <div class="assessment-box rejected">
+      <p>参考査定額：<strong id="fail-reward">120円</strong></p>
+      <p>適性順位：<strong id="fail-rank">上位 88.2%</strong></p>
+    </div>
+    <div class="action-buttons">
+      <a id="fail-pv-btn" href="#" target="_blank" rel="noopener noreferrer" class="btn-secondary">▶ 観察対象「月街 綴」の記録映像（PV）を観察する</a>
+      <button type="button" id="share-fail-btn" class="btn-share">X（旧Twitter）で不適合通知を共有する</button>
+    </div>
     <button type="button" class="btn" onclick="resetExam()">思考を修正して再審査を受ける</button>
-    <a id="share-fail-btn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline">X（旧Twitter）で不適合通知を共有する</a>
   </div>
 
   <div id="step-apply" class="card hidden">
@@ -642,7 +661,9 @@ function evaluateExam() {
     }));
     document.getElementById("fail-pv-btn").href = PV_URL;
     const shareText = encodeURIComponent(`【適性審査結果：不合格】\n不足項目「${shuffled[0]}」によりモニター選出対象外となりました…。\n#対環境適応推進公社 #月街綴`);
-    document.getElementById("share-fail-btn").href = `https://twitter.com/intent/tweet?text=${shareText}&url=${encodeURIComponent(location.href)}`;
+    document.getElementById("share-fail-btn").onclick = () => {
+      window.open(`https://twitter.com/intent/tweet?text=${shareText}&url=${encodeURIComponent(location.href)}`, "_blank", "noopener,noreferrer");
+    };
     document.getElementById("step-fail").classList.remove("hidden");
   }
   window.scrollTo({ top: 0, behavior: "smooth" });

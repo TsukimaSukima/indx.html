@@ -910,28 +910,67 @@ function submitApplication() {
   document.getElementById("log-type").textContent = currentResult.type;
   document.getElementById("log-area").textContent = area;
   document.getElementById("log-id").textContent = currentResult.id;
-  document.getElementById("cert-id").textContent = currentResult.id;
-  document.getElementById("cert-type").textContent = currentResult.type;
-  document.getElementById("cert-name").textContent = name;
-  document.getElementById("cert-rank").textContent = currentResult.rankLabel;
+  applyResultToCert(
+    currentResult.id,
+    currentResult.type,
+    name,
+    currentResult.rankLabel
+  );
   document.getElementById("complete-pv-btn").href = PV_URL;
   document.getElementById("step-apply").classList.add("hidden");
   document.getElementById("step-complete").classList.remove("hidden");
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-function shareCertToX() {
-  const text = [
-    "【専属モニター証明証】",
-    `登録呼称：${document.getElementById("cert-name").textContent}`,
-    `モニター区分：${document.getElementById("cert-type").textContent}`,
-    `個体識別ID：${document.getElementById("cert-id").textContent}`,
-    `${document.getElementById("cert-rank").textContent}`,
-    "",
-    "#月街綴2027",
-    "https://tsukimasukima.github.io/indx.html/"
-  ].join("\n");
-  window.open(`https://x.com/intent/post?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
+function applyResultToCert(id, monitorType, userName, rankText) {
+  document.getElementById("cert-id").textContent = id;
+  document.getElementById("cert-type").textContent = monitorType;
+  document.getElementById("cert-name").textContent = userName || "－未申告－";
+  document.getElementById("cert-rank").textContent = rankText;
+}
+
+async function shareCertToX() {
+  const target = document.getElementById("cert-capture-area");
+  const idText = document.getElementById("cert-id").textContent;
+  const rankText = document.getElementById("cert-rank").textContent;
+  const siteUrl = "https://tsukimasukima.github.io/indx.html/";
+  const shareText = `【専属モニター証明証 発行】\n個体ID：${idText}\n認定等級：${rankText}\n\n#月街綴2027\n${siteUrl}`;
+
+  if (typeof html2canvas !== "function") {
+    alert("証明証画像の生成に失敗しました。");
+    return;
+  }
+
+  try {
+    const canvas = await html2canvas(target, { scale: 2, useCORS: true });
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+    if (!blob) {
+      throw new Error("証明証画像の生成に失敗しました。");
+    }
+
+    const file = new File([blob], "eapc_certificate.png", { type: "image/png" });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], text: shareText });
+      return;
+    }
+
+    const link = document.createElement("a");
+    const downloadUrl = URL.createObjectURL(blob);
+    link.href = downloadUrl;
+    link.download = "eapc_certificate.png";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
+
+    window.open(
+      `https://x.com/intent/post?text=${encodeURIComponent(shareText)}`,
+      "_blank",
+      "noopener,noreferrer"
+    );
+  } catch (error) {
+    if (error.name !== "AbortError") {
+      alert("証明証画像の共有に失敗しました。");
+    }
+  }
 }
 
 function resetExam() {

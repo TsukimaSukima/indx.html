@@ -931,48 +931,13 @@ function applyResultToCert(id, monitorType, userName, rankText) {
   document.getElementById("cert-rank").textContent = rankText;
 }
 
-async function shareCertToX() {
-  const target = document.getElementById("cert-capture-area");
+function shareCertToX() {
   const idText = document.getElementById("cert-id").textContent;
   const rankText = document.getElementById("cert-rank").textContent;
   const siteUrl = "https://tsukimasukima.github.io/indx.html/";
   const shareText = `【専属モニター証明証 発行】\n個体ID：${idText}\n認定等級：${rankText}\n\n#月街綴2027\n${siteUrl}`;
 
-  if (typeof html2canvas !== "function") {
-    alert("証明証画像の生成に失敗しました。");
-    return;
-  }
-
-  try {
-    const canvas = await html2canvas(target, { scale: 2, useCORS: true });
-    const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
-    if (!blob) {
-      throw new Error("証明証画像の生成に失敗しました。");
-    }
-
-    const file = new File([blob], "eapc_certificate.png", { type: "image/png" });
-    if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      await navigator.share({ files: [file], text: shareText });
-      return;
-    }
-
-    const link = document.createElement("a");
-    const downloadUrl = URL.createObjectURL(blob);
-    link.href = downloadUrl;
-    link.download = "eapc_certificate.png";
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
-
-    window.open(
-      `https://x.com/intent/post?text=${encodeURIComponent(shareText)}`,
-      "_blank",
-      "noopener,noreferrer"
-    );
-  } catch (error) {
-    if (error.name !== "AbortError") {
-      alert("証明証画像の共有に失敗しました。");
-    }
-  }
+  window.location.href = `https://x.com/intent/post?text=${encodeURIComponent(shareText)}`;
 }
 
 function resetExam() {

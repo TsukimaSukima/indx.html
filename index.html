@@ -745,6 +745,12 @@ const sponsorsData = [
 ];
 let selectedJob = null;
 let modalTrigger = null;
+let currentResult = {
+  id: "",
+  type: "第1種　未承認薬品モニター",
+  rankLabel: "",
+  rankPct: ""
+};
 
 const qContainer = document.getElementById("questions-container");
 questions.forEach((question, questionIndex) => {
@@ -799,8 +805,9 @@ function setAssessmentMetrics(isQualified) {
   if (isQualified) {
     let reward;
     let rank;
+    const isRare = roll < 0.08;
 
-    if (roll < 0.08) {
+    if (isRare) {
       reward = "1,500万円（特級同調枠）";
       rank = "上位 0.1%";
     } else if (roll < 0.35) {
@@ -817,6 +824,10 @@ function setAssessmentMetrics(isQualified) {
 
     document.getElementById("pass-reward").textContent = reward;
     document.getElementById("pass-rank").textContent = rank;
+    currentResult.id = `EAPC-2027-${Math.floor(1000 + Math.random() * 9000)}`;
+    currentResult.type = selectedJob ? selectedJob.title : "第1種　未承認薬品モニター";
+    currentResult.rankLabel = `${isRare ? "S+" : "A"}（報酬額 ${reward}）`;
+    currentResult.rankPct = rank;
   } else {
     let reward;
     let rank;
@@ -921,15 +932,14 @@ function submitApplication() {
   }
 
   const area = document.getElementById("applicant-area").value;
-  const receiptId = `EAPC-2027-${Math.floor(1000 + Math.random() * 9000)}`;
   document.getElementById("log-name").textContent = name;
-  document.getElementById("log-type").textContent = selectedJob.title;
+  document.getElementById("log-type").textContent = currentResult.type;
   document.getElementById("log-area").textContent = area;
-  document.getElementById("log-id").textContent = receiptId;
-  document.getElementById("cert-id").textContent = receiptId;
-  document.getElementById("cert-type").textContent = selectedJob.title;
+  document.getElementById("log-id").textContent = currentResult.id;
+  document.getElementById("cert-id").textContent = currentResult.id;
+  document.getElementById("cert-type").textContent = currentResult.type;
   document.getElementById("cert-name").textContent = name;
-  document.getElementById("cert-rank").textContent = `A（報酬額 ${document.getElementById("pass-reward").textContent}）`;
+  document.getElementById("cert-rank").textContent = currentResult.rankLabel;
   document.getElementById("complete-pv-btn").href = PV_URL;
   document.getElementById("step-apply").classList.add("hidden");
   document.getElementById("step-complete").classList.remove("hidden");
@@ -962,6 +972,12 @@ function resetExam() {
   document.getElementById("fail-reward").textContent = "---";
   document.getElementById("fail-rank").textContent = "---";
   selectedJob = null;
+  currentResult = {
+    id: "",
+    type: "第1種　未承認薬品モニター",
+    rankLabel: "",
+    rankPct: ""
+  };
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 

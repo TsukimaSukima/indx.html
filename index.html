@@ -214,7 +214,10 @@
   }
   .action-buttons .btn-primary {
     background: var(--danger);
+    border: none;
     color: #fff;
+    cursor: pointer;
+    font-family: inherit;
   }
   .action-buttons .btn-primary:hover {
     background: #742a2a;
@@ -223,6 +226,8 @@
     background: #1a202c;
     border: 1px solid #4a5568;
     color: #fff;
+    cursor: pointer;
+    font-family: inherit;
   }
   .action-buttons .btn-secondary:hover {
     background: #2d3748;
@@ -509,8 +514,10 @@
     <h2 style="color:var(--danger); border-color:var(--danger);">モニター個体登録が完了しました</h2>
     <p>以下の識別ログを保管し、初回支給品の到着および広報エージェントからの定期連絡をお待ちください。</p>
     <div class="contract-log" id="contract-log-text"></div>
-    <a id="complete-pv-btn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-watch">▶ 同期モニター「月街 綴」の記録映像（PV）へアクセス</a>
-    <button type="button" class="btn btn-outline" onclick="resetExam()">トップ画面へ戻る</button>
+    <div class="action-buttons">
+      <a id="complete-pv-btn" href="#" target="_blank" rel="noopener noreferrer" class="btn-primary">▶ 同期モニター「月街 綴」の記録映像（PV）へアクセス</a>
+      <button type="button" onclick="location.reload()" class="btn-secondary">トップ画面へ戻る</button>
+    </div>
   </div>
 
 </div>

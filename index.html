@@ -258,6 +258,14 @@
     color: #fff;
     cursor: pointer;
   }
+  .cert-notice {
+    margin: 12px 0;
+    padding: 10px 12px;
+    border-left: 4px solid var(--accent);
+    background: #edf2f7;
+    color: var(--text-sub);
+    font-size: 0.9rem;
+  }
   .result-card {
     padding: 20px;
     margin: 16px 0;
@@ -496,11 +504,12 @@
         <p>あなたは受験者全体の <strong id="pass-rank">---</strong> です</p>
       </div>
     </div>
+    <p class="cert-notice">
+      ※仮契約手続き（呼称登録）の完了後、あなた専用の<strong>「専属モニター証明証」</strong>が即時発行されます。
+    </p>
     <div class="action-buttons">
-      <button type="button" onclick="saveResultImg('capture-pass-area', 'qualified.png')" class="btn-save">📷 結果画像を保存（添付用）</button>
-      <a href="#contract-section" class="btn-primary" onclick="showApplyForm(); return false;">▶ 専属モニター仮契約・申し込み手続きへ進む</a>
+      <a href="#contract-section" class="btn-primary" onclick="showApplyForm(); return false;">▶ 仮契約手続きへ進み、証明証を発行する</a>
       <a id="pass-pv-btn" href="#" target="_blank" rel="noopener noreferrer" class="btn-secondary">▶ 同期モニター「月街 綴」の観察記録映像（PV）を見る</a>
-      <button type="button" id="share-pass-btn" class="btn-share">X（旧Twitter）で審査結果を共有する</button>
     </div>
   </div>
 
@@ -739,10 +748,6 @@ function setAssessmentMetrics(isQualified) {
 
     document.getElementById("pass-reward").textContent = reward;
     document.getElementById("pass-rank").textContent = rank;
-    document.getElementById("share-pass-btn").onclick = () => {
-      const text = `【審査結果：適性あり】\n査定報酬額：${reward}\nあなたは受験者全体の「${rank}」です。\n\n#月街綴2027\n${siteUrl}`;
-      window.open(`https://x.com/intent/post?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
-    };
   } else {
     let reward;
     let rank;

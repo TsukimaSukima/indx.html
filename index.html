@@ -372,6 +372,67 @@
     font-size: 0.82rem;
     color: #cbd5e0;
   }
+  .cert-wrapper {
+    position: relative;
+    overflow: hidden;
+    margin: 20px 0;
+    padding: 28px;
+    border: 8px double #b7791f;
+    border-radius: 6px;
+    background: linear-gradient(135deg, #fffdf5, #f7e9c5);
+    color: #3d2c13;
+    box-shadow: 0 4px 12px rgba(26, 32, 44, 0.16);
+    text-align: center;
+  }
+  .cert-wrapper::before,
+  .cert-wrapper::after {
+    position: absolute;
+    width: 44px;
+    height: 44px;
+    border: 2px solid #b7791f;
+    content: "";
+  }
+  .cert-wrapper::before {
+    top: 8px;
+    left: 8px;
+    border-right: 0;
+    border-bottom: 0;
+  }
+  .cert-wrapper::after {
+    right: 8px;
+    bottom: 8px;
+    border-top: 0;
+    border-left: 0;
+  }
+  .cert-title {
+    margin: 0;
+    color: #744210;
+    font-size: 1.5rem;
+    letter-spacing: 0.12em;
+  }
+  .cert-subtitle {
+    margin: 4px 0 22px;
+    color: #975a16;
+    font-size: 0.72rem;
+    letter-spacing: 0.18em;
+  }
+  .cert-text {
+    margin: 10px 0;
+    overflow-wrap: anywhere;
+  }
+  .cert-text.pos-id {
+    font-family: monospace;
+    font-size: 0.9rem;
+  }
+  .cert-text.pos-type,
+  .cert-text.pos-name {
+    font-size: 1.15rem;
+    font-weight: bold;
+  }
+  .cert-text.pos-rank {
+    color: #744210;
+    font-weight: bold;
+  }
   footer {
     background: #e2e8f0;
     color: #4a5568;
@@ -580,15 +641,23 @@
     <div class="log-terminal-box">
       <p class="log-header">【モニター個体識別ログ】</p>
       <ul class="log-list">
-        <li><span class="log-label">登録呼称：</span><span id="log-name">（入力された呼称）</span></li>
-        <li><span class="log-label">モニター区分：</span><span id="log-type">第1種：未承認薬品モニター</span></li>
-        <li><span class="log-label">受取管区：</span><span id="log-area">現実領域・関東管区</span></li>
-        <li><span class="log-label">個体識別ID：</span><span id="log-id">EAPC-2027-0894</span></li>
+        <li><span class="log-label">登録呼称：</span><span id="log-name">---</span></li>
+        <li><span class="log-label">モニター区分：</span><span id="log-type">---</span></li>
+        <li><span class="log-label">受取管区：</span><span id="log-area">---</span></li>
+        <li><span class="log-label">個体識別ID：</span><span id="log-id">---</span></li>
         <li><span class="log-label">契約ステータス：</span><span class="log-status">仮契約締結済（取消不可）</span></li>
       </ul>
-      <p class="log-note">※本ログを保管し、初回支給品の到着および広報エージェントからの定期連絡をお待ちください。</p>
+    </div>
+    <div id="cert-capture-area" class="cert-wrapper">
+      <h3 class="cert-title">専属モニター証明証</h3>
+      <p class="cert-subtitle">EXCLUSIVE MONITOR CERTIFICATE</p>
+      <p id="cert-id" class="cert-text pos-id">---</p>
+      <p id="cert-type" class="cert-text pos-type">---</p>
+      <p id="cert-name" class="cert-text pos-name">---</p>
+      <p id="cert-rank" class="cert-text pos-rank">---</p>
     </div>
     <div class="action-buttons">
+      <button type="button" onclick="shareCertToX()" class="btn-share">▶ 発行された証明証をX（旧Twitter）で共有する</button>
       <a id="complete-pv-btn" href="#" target="_blank" rel="noopener noreferrer" class="btn-primary">▶ 同期モニター「月街 綴」の記録映像（PV）へアクセス</a>
       <button type="button" onclick="location.reload()" class="btn-secondary">トップ画面へ戻る</button>
     </div>
@@ -857,10 +926,28 @@ function submitApplication() {
   document.getElementById("log-type").textContent = selectedJob.title;
   document.getElementById("log-area").textContent = area;
   document.getElementById("log-id").textContent = receiptId;
+  document.getElementById("cert-id").textContent = receiptId;
+  document.getElementById("cert-type").textContent = selectedJob.title;
+  document.getElementById("cert-name").textContent = name;
+  document.getElementById("cert-rank").textContent = `A（報酬額 ${document.getElementById("pass-reward").textContent}）`;
   document.getElementById("complete-pv-btn").href = PV_URL;
   document.getElementById("step-apply").classList.add("hidden");
   document.getElementById("step-complete").classList.remove("hidden");
   window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function shareCertToX() {
+  const text = [
+    "【専属モニター証明証】",
+    `登録呼称：${document.getElementById("cert-name").textContent}`,
+    `モニター区分：${document.getElementById("cert-type").textContent}`,
+    `個体識別ID：${document.getElementById("cert-id").textContent}`,
+    `${document.getElementById("cert-rank").textContent}`,
+    "",
+    "#月街綴2027",
+    "https://tsukimasukima.github.io/indx.html/"
+  ].join("\n");
+  window.open(`https://x.com/intent/post?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
 }
 
 function resetExam() {

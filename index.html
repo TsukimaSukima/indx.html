@@ -9,8 +9,8 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="対環境適応推進公社｜専属モニター適性審査システム">
 <meta property="og:description" content="エデン新興経済域 認定外郭団体による一次スクリーニング。あなたに適性はありますか？">
-<meta property="og:image" content="https://tsukimasukima.github.io/indx.html/cert-certificate.png">
-<meta name="twitter:image" content="https://tsukimasukima.github.io/indx.html/cert-certificate.png">
+<meta property="og:image" content="https://tsukimasukima.github.io/indx.html/sinnsasyoumeisyougazou.png">
+<meta name="twitter:image" content="https://tsukimasukima.github.io/indx.html/sinnsasyoumeisyougazou.png">
 <meta property="og:url" content="https://tsukimasukima.github.io/indx.html/">
 <style>
   :root {
@@ -580,7 +580,7 @@
       <h2 style="color:var(--danger); border-color:var(--danger); margin-top:10px;">基準値未達のため選出対象外となりました</h2>
       <p style="font-size:0.9rem;">解析の結果、あなたの現在の精神構造には以下の要素が著しく不足しています。</p>
       <div id="reject-capture-area" class="reject-wrapper">
-        <img src="hugoukakutuutisyoumeisyou.png.png" alt="不適合通知書" class="reject-bg">
+        <img src="https://tsukimasukima.github.io/indx.html/hugoukakutuutisyoumeisyou.png" alt="不適合通知書" class="reject-bg">
         <ul id="reject-reasons-list" class="reject-list">
           <li id="reject-item-1">・現代常識への過度な適応</li>
           <li id="reject-item-2">・未知事象に対する危機回避反応の過剰</li>
@@ -605,7 +605,7 @@
     <div class="action-buttons">
       <button type="button" onclick="saveResultImg('capture-fail-area', 'rejected.png')" class="btn-save">📷 結果画像を保存（添付用）</button>
       <a id="fail-pv-btn" href="#" target="_blank" rel="noopener noreferrer" class="btn-secondary">▶ 観察対象「月街 綴」の記録映像（PV）を観察する</a>
-      <button type="button" id="share-fail-btn" class="btn-share">X（旧Twitter）で不適合通知を共有する</button>
+      <button type="button" id="share-fail-btn" class="btn-share" onclick="shareFailToX()">X（旧Twitter）で不適合通知を共有する</button>
     </div>
   </div>
 
@@ -653,7 +653,7 @@
       </ul>
     </div>
     <div id="cert-capture-area" class="cert-wrapper">
-      <img src="cert-certificate.png" alt="専属モニター証明証" class="cert-bg">
+      <img src="https://tsukimasukima.github.io/indx.html/sinnsasyoumeisyougazou.png" alt="専属モニター証明証" class="cert-bg">
       <div id="cert-id" class="cert-text pos-id">EAPC-2027-0000</div>
       <div id="cert-type" class="cert-text pos-type">第1種　未承認薬品モニター</div>
       <div id="cert-name" class="cert-text pos-name">－未申告－</div>
@@ -791,7 +791,6 @@ async function saveResultImg(elementId, filename) {
 }
 
 function setAssessmentMetrics(isQualified) {
-  const siteUrl = "https://tsukimasukima.github.io/indx.html/";
   const roll = Math.random();
 
   if (isQualified) {
@@ -843,10 +842,6 @@ function setAssessmentMetrics(isQualified) {
 
     document.getElementById("fail-reward").textContent = reward;
     document.getElementById("fail-rank").textContent = rank;
-    document.getElementById("share-fail-btn").onclick = () => {
-      const text = `【審査結果：不適格】\n参考査定額：${reward}\nあなたは受験者全体の「${rank}」です。\n\n#月街綴2027\n${siteUrl}`;
-      window.open(`https://x.com/intent/post?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
-    };
   }
 }
 
@@ -903,18 +898,13 @@ function submitApplication() {
     return;
   }
   const name = document.getElementById("applicant-name").value.trim();
-  if (!name) {
-    alert("登録呼称を入力してください。");
-    document.getElementById("applicant-name").focus();
-    return;
-  }
   if (!document.getElementById("agree-check").checked) {
     alert("仮契約への同意が必要です。");
     return;
   }
 
   const area = document.getElementById("applicant-area").value;
-  document.getElementById("log-name").textContent = name;
+  document.getElementById("log-name").textContent = name || "－未申告－";
   document.getElementById("log-type").textContent = currentResult.type;
   document.getElementById("log-area").textContent = area;
   document.getElementById("log-id").textContent = currentResult.id;
@@ -943,7 +933,20 @@ function shareCertToX() {
   const siteUrl = "https://tsukimasukima.github.io/indx.html/";
   const shareText = `【専属モニター証明証 発行】\n個体ID：${idText}\n認定等級：${rankText}\n\n#月街綴2027\n${siteUrl}`;
 
-  window.location.href = `https://x.com/intent/post?text=${encodeURIComponent(shareText)}`;
+  window.location.href = `https://x.com/intent/tweet?text=${encodeURIComponent(shareText)}`;
+}
+
+function shareFailToX() {
+  const reward = document.getElementById("fail-reward").textContent;
+  const rank = document.getElementById("fail-rank").textContent;
+  const reasons = Array.from(
+    document.querySelectorAll("#reject-reasons-list li"),
+    (item) => item.textContent.trim()
+  );
+  const rejectUrl = "https://tsukimasukima.github.io/indx.html/reject.html";
+  const shareText = `【審査結果：不適格】\n参考査定額：${reward}\nあなたは受験者全体の「${rank}」です。\n不足条項：\n${reasons.join("\n")}\n\n#月街綴2027\n${rejectUrl}`;
+
+  window.location.href = `https://x.com/intent/tweet?text=${encodeURIComponent(shareText)}`;
 }
 
 function applyReasonsToRejectCard(missingItems) {

@@ -499,28 +499,31 @@
   </div>
 
   <div id="step-fail" class="card hidden">
-    <span class="result-badge badge-fail">審査結果：適性なし（REJECTED）</span>
-    <h2 style="color:var(--danger); border-color:var(--danger); margin-top:10px;">基準値未達のため選出対象外となりました</h2>
-    <p style="font-size:0.9rem;">解析の結果、あなたの現在の精神構造には以下の要素が著しく不足しています。</p>
-    <div class="fail-list">
-      <div style="font-size:0.8rem; color:#742a2a; margin-bottom:6px;">【不足している適性項目（上位3件）】</div>
-      <ol id="fail-reasons" style="margin:0; padding-left:20px;"></ol>
-    </div>
-    <p style="font-weight:bold; font-size:0.95rem;">これらを自己修正、または補完してから再度お試しください。</p>
-    <div class="experience-box">
-      <span class="experience-tag">参考資料：現役モニター合格体験記</span>
-      <strong>第16種：特命・専属広報エージェント／月街 綴（大学生）</strong>
-      <blockquote class="experience-quote">
-        「最初は怪しいサイトかなと思ったんですけど、ダメ元で受けたらなぜか合格してしまいました（笑）。支給品も毎回すごく不思議なものばかりで、報酬も破格なので毎日充実してます！適性に落ちた人も、まずは僕の活動記録を観察してみてください！」
-      </blockquote>
-      <p>※あなたは現在「外部観察者」として、先行稼働中モニターの記録映像を閲覧することが許可されています。</p>
-    </div>
-    <div class="assessment-box rejected">
-      <p>参考査定額：<strong id="fail-reward">---</strong></p>
-      <p>あなたは受験者全体の <strong id="fail-rank">---</strong> です</p>
+    <div id="capture-fail-area" class="result-card">
+      <span class="result-badge badge-fail">審査結果：適性なし（REJECTED）</span>
+      <h2 style="color:var(--danger); border-color:var(--danger); margin-top:10px;">基準値未達のため選出対象外となりました</h2>
+      <p style="font-size:0.9rem;">解析の結果、あなたの現在の精神構造には以下の要素が著しく不足しています。</p>
+      <div class="fail-list">
+        <div style="font-size:0.8rem; color:#742a2a; margin-bottom:6px;">【不足している適性項目（上位3件）】</div>
+        <ol id="fail-reasons" style="margin:0; padding-left:20px;"></ol>
+      </div>
+      <p style="font-weight:bold; font-size:0.95rem;">これらを自己修正、または補完してから再度お試しください。</p>
+      <div class="experience-box">
+        <span class="experience-tag">参考資料：現役モニター合格体験記</span>
+        <strong>第16種：特命・専属広報エージェント／月街 綴（大学生）</strong>
+        <blockquote class="experience-quote">
+          「最初は怪しいサイトかなと思ったんですけど、ダメ元で受けたらなぜか合格してしまいました（笑）。支給品も毎回すごく不思議なものばかりで、報酬も破格なので毎日充実してます！適性に落ちた人も、まずは僕の活動記録を観察してみてください！」
+        </blockquote>
+        <p>※あなたは現在「外部観察者」として、先行稼働中モニターの記録映像を閲覧することが許可されています。</p>
+      </div>
+      <div class="assessment-box rejected">
+        <p>参考査定額：<strong id="fail-reward">---</strong></p>
+        <p>あなたは受験者全体の <strong id="fail-rank">---</strong> です</p>
+      </div>
     </div>
     <p class="system-warning">※システム規定により、原則として再審査は受け付けておりません。</p>
     <div class="action-buttons">
+      <button type="button" onclick="saveResultImg('capture-fail-area', 'rejected.png')" class="btn-save">📷 結果画像を保存（添付用）</button>
       <a id="fail-pv-btn" href="#" target="_blank" rel="noopener noreferrer" class="btn-secondary">▶ 観察対象「月街 綴」の記録映像（PV）を観察する</a>
       <button type="button" id="share-fail-btn" class="btn-share">X（旧Twitter）で不適合通知を共有する</button>
     </div>

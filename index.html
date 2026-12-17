@@ -303,16 +303,30 @@
     border-bottom: 1px solid var(--border);
     padding-bottom: 10px;
   }
-  .fail-list {
-    background: #fff5f5;
-    border: 1px solid #feb2b2;
-    padding: 15px 20px;
+  .reject-wrapper {
+    position: relative;
     margin: 15px 0;
   }
-  .fail-list li {
+  .reject-bg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .reject-list {
+    position: absolute;
+    top: 52%;
+    left: 10%;
+    right: 8%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
     color: var(--danger);
+    font-size: clamp(0.65rem, 2.4vw, 1rem);
     font-weight: bold;
-    margin-bottom: 6px;
+    line-height: 1.6;
+  }
+  .reject-list li {
+    margin-bottom: 0.4em;
   }
   .experience-box {
     background: #f8fafc;
@@ -557,9 +571,13 @@
       <span class="result-badge badge-fail">審査結果：適性なし（REJECTED）</span>
       <h2 style="color:var(--danger); border-color:var(--danger); margin-top:10px;">基準値未達のため選出対象外となりました</h2>
       <p style="font-size:0.9rem;">解析の結果、あなたの現在の精神構造には以下の要素が著しく不足しています。</p>
-      <div class="fail-list">
-        <div style="font-size:0.8rem; color:#742a2a; margin-bottom:6px;">【不足している適性項目（上位3件）】</div>
-        <ol id="fail-reasons" style="margin:0; padding-left:20px;"></ol>
+      <div id="reject-capture-area" class="reject-wrapper">
+        <img src="hugoukakutuutisyoumeisyou.png" alt="不適合通知書" class="reject-bg">
+        <ul id="reject-reasons-list" class="reject-list">
+          <li id="reject-item-1">・現代常識への過度な適応</li>
+          <li id="reject-item-2">・未知事象に対する危機回避反応の過剰</li>
+          <li id="reject-item-3">・日常規範からの逸脱耐性の欠如</li>
+        </ul>
       </div>
       <p style="font-weight:bold; font-size:0.95rem;">これらを自己修正、または補完してから再度お試しください。</p>
       <div class="experience-box">
@@ -701,16 +719,6 @@ const jobs = [
   { code: "EAPC-14", title: "第14種：極限効率化・余白排除モニター", org: "エデン・トランジット観光公社", desc: "1日の行動を秒単位でスケジュール管理し、無駄な思考・余白時間を完全排除する実証業務。" },
   { code: "EAPC-15", title: "第15種：残留物・回収処理モニター", org: "境界リアルティ開発株式会社", desc: "他モニターの契約解除後に残された未回収支給品および記録媒体の現地回収業務。" },
   { code: "EAPC-16", title: "第16種：特命・専属広報エージェント", org: "対環境適応推進公社", desc: "現実領域における当公社の活動記録発信および新規モニター候補者のスカウト広報業務。" }
-];
-const failReasonsPool = [
-  "未知の事象に対する過剰な警戒心（順応性不足）",
-  "「普通」という幻想への不必要な執着",
-  "報酬系刺激に対する耐性値の低さ",
-  "自己犠牲的貢献意欲の欠如",
-  "規範逸脱者に対する監視・通報意識の不足",
-  "時間効率（タイパ）最適化への抵抗感",
-  "承認欲求の外部依存スコア未達",
-  "境界領域への好奇心・越境衝動の欠如"
 ];
 const sponsorsData = [
   { name: "アストラル製薬株式会社", desc: "人間の知覚・睡眠・味覚・報酬系を最適化する次世代生体調整薬および代替栄養食品の研究開発機関。", items: "主な支給品：知覚拡張サプリ、高密度完全栄養ペースト、夢境同期カプセル" },
@@ -865,17 +873,6 @@ function evaluateExam() {
     setAssessmentMetrics(true);
     document.getElementById("step-pass").classList.remove("hidden");
   } else {
-    const shuffled = [...failReasonsPool];
-    for (let i = shuffled.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-    }
-    const list = document.getElementById("fail-reasons");
-    list.replaceChildren(...shuffled.slice(0, 3).map((reason) => {
-      const item = document.createElement("li");
-      item.textContent = reason;
-      return item;
-    }));
     document.getElementById("fail-pv-btn").href = PV_URL;
     setAssessmentMetrics(false);
     document.getElementById("step-fail").classList.remove("hidden");

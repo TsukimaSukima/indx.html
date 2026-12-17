@@ -930,7 +930,7 @@ function applyResultToCert(id, monitorType, userName, rankText) {
 function shareCertToX() {
   const idText = document.getElementById("cert-id").textContent;
   const rankText = document.getElementById("cert-rank").textContent;
-  const siteUrl = "https://tsukimasukima.github.io/indx.html/";
+  const siteUrl = "https://tsukimasukima.github.io/indx.html/pass.html";
   const shareText = `【専属モニター証明証 発行】\n個体ID：${idText}\n認定等級：${rankText}\n\n#月街綴2027\n${siteUrl}`;
 
   window.location.href = `https://x.com/intent/tweet?text=${encodeURIComponent(shareText)}`;

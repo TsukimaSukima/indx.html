@@ -172,6 +172,55 @@
     color: var(--primary);
     border: 1px solid var(--primary);
   }
+  .assessment-box.qualified {
+    margin: 20px 0;
+    padding: 14px 16px;
+    background: #f0fff4;
+    border: 1px solid #48bb78;
+    border-radius: 4px;
+    color: #22543d;
+  }
+  .assessment-box.qualified p {
+    margin: 4px 0;
+  }
+  .action-buttons {
+    display: grid;
+    gap: 10px;
+  }
+  .action-buttons .btn-primary,
+  .action-buttons .btn-secondary,
+  .action-buttons .btn-share {
+    display: block;
+    width: 100%;
+    padding: 15px;
+    border-radius: 4px;
+    font-size: 1rem;
+    font-weight: bold;
+    letter-spacing: 0.08em;
+    text-align: center;
+    text-decoration: none;
+    box-sizing: border-box;
+  }
+  .action-buttons .btn-primary {
+    background: var(--danger);
+    color: #fff;
+  }
+  .action-buttons .btn-primary:hover {
+    background: #742a2a;
+  }
+  .action-buttons .btn-secondary {
+    background: #1a202c;
+    border: 1px solid #4a5568;
+    color: #fff;
+  }
+  .action-buttons .btn-secondary:hover {
+    background: #2d3748;
+  }
+  .action-buttons .btn-share {
+    background: #fff;
+    border: 1px solid var(--primary);
+    color: var(--primary);
+  }
   .hidden {
     display: none !important;
   }
@@ -373,9 +422,15 @@
       <strong>【特別報酬枠の対象です】</strong><br>
       あなたの回答傾向は、当公社が求める「高順応性」の基準を満たしています。このまま専属モニターへの正式申し込み（仮契約手続き）へ進むことが可能です。
     </div>
-    <button type="button" class="btn btn-danger" onclick="showApplyForm()">▶ 専属モニター仮契約・申し込み手続きへ進む</button>
-    <a id="pass-pv-btn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-watch">▶ 先行モニター「月街 綴」の観察記録映像（PV）を見る</a>
-    <a id="share-pass-btn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline">X（旧Twitter）で審査結果を共有する</a>
+    <div class="assessment-box qualified">
+      <p>査定報酬額：<strong id="pass-reward">1,500万円</strong></p>
+      <p>適性順位：<strong id="pass-rank">上位 0.4%</strong></p>
+    </div>
+    <div class="action-buttons">
+      <a href="#contract-section" class="btn-primary" onclick="showApplyForm(); return false;">▶ 専属モニター仮契約・申し込み手続きへ進む</a>
+      <a id="pass-pv-btn" href="#" target="_blank" rel="noopener noreferrer" class="btn-secondary">▶ 同期モニター「月街 綴」の観察記録映像（PV）を見る</a>
+      <a id="share-pass-btn" href="#" target="_blank" rel="noopener noreferrer" class="btn-share">X（旧Twitter）で審査結果を共有する</a>
+    </div>
   </div>
 
   <div id="step-fail" class="card hidden">
@@ -401,6 +456,7 @@
   </div>
 
   <div id="step-apply" class="card hidden">
+    <span id="contract-section"></span>
     <h2>専属モニター仮契約・支給品発送申請</h2>
     <p style="font-size:0.85rem; color:var(--text-sub);">選出されたモニター種別に基づき、初回支給品および報酬振込の手続きを行います。呼称（ハンドルネーム可）を入力してください。</p>
     <div class="form-group">

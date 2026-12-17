@@ -467,13 +467,13 @@
       あなたの回答傾向は、当公社が求める「高順応性」の基準を満たしています。このまま専属モニターへの正式申し込み（仮契約手続き）へ進むことが可能です。
     </div>
     <div class="assessment-box qualified">
-      <p>査定報酬額：<strong id="pass-reward">1,500万円</strong></p>
-      <p>適性順位：<strong id="pass-rank">上位 0.4%</strong></p>
+      <p>査定報酬額：<strong id="pass-reward">---</strong></p>
+      <p>あなたは受験者全体の <strong id="pass-rank">---</strong> です</p>
     </div>
     <div class="action-buttons">
       <a href="#contract-section" class="btn-primary" onclick="showApplyForm(); return false;">▶ 専属モニター仮契約・申し込み手続きへ進む</a>
       <a id="pass-pv-btn" href="#" target="_blank" rel="noopener noreferrer" class="btn-secondary">▶ 同期モニター「月街 綴」の観察記録映像（PV）を見る</a>
-      <a id="share-pass-btn" href="#" target="_blank" rel="noopener noreferrer" class="btn-share">X（旧Twitter）で審査結果を共有する</a>
+      <button type="button" id="share-pass-btn" class="btn-share">X（旧Twitter）で審査結果を共有する</button>
     </div>
   </div>
 
@@ -685,9 +685,13 @@ function evaluateExam() {
     document.getElementById("pass-code").textContent = `適合コード：${selectedJob.code}（提携：${selectedJob.org}）`;
     document.getElementById("pass-job-title").textContent = selectedJob.title;
     document.getElementById("pass-job-desc").textContent = selectedJob.desc;
+    document.getElementById("pass-reward").textContent = "1,500万円";
+    document.getElementById("pass-rank").textContent = "上位 0.4%";
     document.getElementById("pass-pv-btn").href = PV_URL;
     const shareText = encodeURIComponent(`【適性審査結果：合格】\n対環境適応推進公社の審査を通過し、『${selectedJob.title}』に選出されました。\n#対環境適応推進公社 #月街綴`);
-    document.getElementById("share-pass-btn").href = `https://twitter.com/intent/tweet?text=${shareText}&url=${encodeURIComponent(location.href)}`;
+    document.getElementById("share-pass-btn").onclick = () => {
+      window.open(`https://twitter.com/intent/tweet?text=${shareText}&url=${encodeURIComponent(location.href)}`, "_blank", "noopener,noreferrer");
+    };
     document.getElementById("step-pass").classList.remove("hidden");
   } else {
     const shuffled = [...failReasonsPool];
@@ -754,6 +758,8 @@ function resetExam() {
   document.getElementById("step-exam").classList.remove("hidden");
   document.getElementById("applicant-name").value = "";
   document.getElementById("agree-check").checked = false;
+  document.getElementById("pass-reward").textContent = "---";
+  document.getElementById("pass-rank").textContent = "---";
   selectedJob = null;
   window.scrollTo({ top: 0, behavior: "smooth" });
 }

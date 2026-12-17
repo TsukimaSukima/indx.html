@@ -206,6 +206,7 @@
   }
   .action-buttons .btn-primary,
   .action-buttons .btn-secondary,
+  .action-buttons .btn-save,
   .action-buttons .btn-share {
     display: block;
     width: 100%;
@@ -244,6 +245,17 @@
     color: var(--primary);
     cursor: pointer;
     font-family: inherit;
+  }
+  .action-buttons .btn-save {
+    background: #38a169;
+    border: 1px solid #2f855a;
+    color: #fff;
+    cursor: pointer;
+  }
+  .result-card {
+    padding: 20px;
+    margin: 16px 0;
+    background: #fff;
   }
   .hidden {
     display: none !important;
@@ -464,19 +476,22 @@
   </div>
 
   <div id="step-pass" class="card hidden">
-    <span class="result-badge badge-pass">審査結果：適性あり（QUALIFIED）</span>
-    <div id="pass-code" style="font-size:0.85rem; color:#4a5568;">適合コード：EAPC-01</div>
-    <div class="job-title" id="pass-job-title">第1種：未承認薬品モニター</div>
-    <p id="pass-job-desc" style="font-size:0.95rem;"></p>
-    <div class="notice-box" style="background:#f0fff4; border-color:#48bb78; color:#22543d;">
-      <strong>【特別報酬枠の対象です】</strong><br>
-      あなたの回答傾向は、当公社が求める「高順応性」の基準を満たしています。このまま専属モニターへの正式申し込み（仮契約手続き）へ進むことが可能です。
-    </div>
-    <div class="assessment-box qualified">
-      <p>査定報酬額：<strong id="pass-reward">---</strong></p>
-      <p>あなたは受験者全体の <strong id="pass-rank">---</strong> です</p>
+    <div id="capture-pass-area" class="result-card">
+      <span class="result-badge badge-pass">審査結果：適性あり（QUALIFIED）</span>
+      <div id="pass-code" style="font-size:0.85rem; color:#4a5568;">適合コード：EAPC-01</div>
+      <div class="job-title" id="pass-job-title">第1種：未承認薬品モニター</div>
+      <p id="pass-job-desc" style="font-size:0.95rem;"></p>
+      <div class="notice-box" style="background:#f0fff4; border-color:#48bb78; color:#22543d;">
+        <strong>【特別報酬枠の対象です】</strong><br>
+        あなたの回答傾向は、当公社が求める「高順応性」の基準を満たしています。このまま専属モニターへの正式申し込み（仮契約手続き）へ進むことが可能です。
+      </div>
+      <div class="assessment-box qualified">
+        <p>査定報酬額：<strong id="pass-reward">---</strong></p>
+        <p>あなたは受験者全体の <strong id="pass-rank">---</strong> です</p>
+      </div>
     </div>
     <div class="action-buttons">
+      <button type="button" onclick="saveResultImg('capture-pass-area', 'qualified.png')" class="btn-save">📷 結果画像を保存（添付用）</button>
       <a href="#contract-section" class="btn-primary" onclick="showApplyForm(); return false;">▶ 専属モニター仮契約・申し込み手続きへ進む</a>
       <a id="pass-pv-btn" href="#" target="_blank" rel="noopener noreferrer" class="btn-secondary">▶ 同期モニター「月街 綴」の観察記録映像（PV）を見る</a>
       <button type="button" id="share-pass-btn" class="btn-share">X（旧Twitter）で審査結果を共有する</button>
@@ -590,6 +605,7 @@
 </div>
 
 <script src="https://cloudflare.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 <script>
 // PV公開後、ここにYouTubeのPV URLを設定してください。
 const PV_URL = "https://www.youtube.com/";
@@ -664,6 +680,30 @@ questions.forEach((question, questionIndex) => {
   item.append(text, options);
   qContainer.appendChild(item);
 });
+
+async function saveResultImg(elementId, filename) {
+  const element = document.getElementById(elementId);
+  if (!element) return;
+  if (typeof html2canvas !== "function") {
+    alert("結果画像の保存ライブラリを読み込めませんでした。");
+    return;
+  }
+
+  try {
+    const canvas = await html2canvas(element, {
+      backgroundColor: "#ffffff",
+      scale: 2,
+      useCORS: true
+    });
+    const link = document.createElement("a");
+    link.download = filename;
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+  } catch (error) {
+    console.error("結果画像の保存に失敗しました", error);
+    alert("結果画像の保存に失敗しました。");
+  }
+}
 
 function setAssessmentMetrics(isQualified) {
   const siteUrl = "https://github.io";

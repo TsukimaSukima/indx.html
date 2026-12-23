@@ -259,6 +259,10 @@
     cursor: pointer;
     font-family: inherit;
   }
+  .action-buttons .btn-share:disabled {
+    cursor: wait;
+    opacity: 0.65;
+  }
   .action-buttons .btn-save {
     background: #38a169;
     border: 1px solid #2f855a;
@@ -518,8 +522,45 @@
     margin-top: 14px;
   }
   @media (max-width: 480px) {
-    .card { padding: 20px 16px; }
+    header { padding: 16px 12px; }
+    header .sub-org { letter-spacing: 0.07em; }
+    header h1 {
+      font-size: clamp(1rem, 4.7vw, 1.15rem);
+      letter-spacing: 0.02em;
+      line-height: 1.45;
+      text-wrap: pretty;
+    }
+    .card { padding: 18px 14px; }
     .options { grid-template-columns: 1fr; }
+    h2 { font-size: 1.05rem; line-height: 1.5; text-wrap: pretty; }
+    .btn {
+      padding: 13px 10px;
+      font-size: 0.95rem;
+      letter-spacing: 0.03em;
+      line-height: 1.5;
+    }
+    .job-title { font-size: 1.2rem; line-height: 1.45; text-wrap: pretty; }
+    .action-buttons .btn-primary,
+    .action-buttons .btn-secondary,
+    .action-buttons .btn-save,
+    .action-buttons .btn-share {
+      padding: 13px 10px;
+      font-size: 0.95rem;
+      letter-spacing: 0.02em;
+      line-height: 1.5;
+      text-wrap: pretty;
+    }
+    .reject-list { font-size: clamp(10px, 3vw, 12px); line-height: 1.55; }
+    .reject-list li {
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+    .experience-box { padding: 14px; }
+    .experience-quote { line-height: 1.65; text-wrap: pretty; }
+    .cert-notice,
+    .share-note,
+    .disclaimer { line-height: 1.7; }
+    .disclaimer { font-size: 0.78rem; }
   }
 </style>
 </head>
@@ -668,8 +709,8 @@
       <div id="cert-rank" class="cert-text pos-rank">A（報酬額 300万円）</div>
     </div>
     <div class="action-buttons">
-      <button type="button" onclick="shareCertToX()" class="btn-share">▶ 発行された証明証をX（旧Twitter）で共有する</button>
-      <p class="share-note">対応端末では共有先からXを選択してください。非対応環境では画像を保存し、Xの投稿画面で手動で添付します。</p>
+      <button type="button" id="share-cert-btn" onclick="shareCertToX()" class="btn-share">▶ 発行された証明証をX（旧Twitter）で共有する</button>
+      <p class="share-note" id="cert-share-note">共有メニューからXを選択してください。非対応環境では画像を保存し、Xの投稿画面で手動で添付します。</p>
       <a id="complete-pv-btn" href="#" target="_blank" rel="noopener noreferrer" class="btn-primary">▶ 同期モニター「月街 綴」の記録映像（PV）へアクセス</a>
       <button type="button" onclick="location.reload()" class="btn-secondary">トップ画面へ戻る</button>
     </div>
@@ -758,6 +799,7 @@ let currentResult = {
   rankLabel: "",
   rankPct: ""
 };
+let certificateShareFile = null;
 
 const qContainer = document.getElementById("questions-container");
 questions.forEach((question, questionIndex) => {
@@ -928,6 +970,7 @@ function submitApplication() {
   document.getElementById("complete-pv-btn").href = PV_URL;
   document.getElementById("step-apply").classList.add("hidden");
   document.getElementById("step-complete").classList.remove("hidden");
+  prepareCertificateShareImage();
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
@@ -943,7 +986,34 @@ function applyResultToCert(id, monitorType, userName, rankText, grade) {
   document.getElementById("cert-rank").textContent = rankText;
 }
 
+function prepareCertificateShareImage() {
+  const shareButton = document.getElementById("share-cert-btn");
+  const shareNote = document.getElementById("cert-share-note");
+  shareButton.disabled = true;
+  shareButton.textContent = "証明証画像を準備しています…";
+  shareNote.textContent = "証明証画像を準備しています。";
+
+  createResultImageFile("cert-capture-area", "certificate.png")
+    .then((imageFile) => {
+      certificateShareFile = imageFile;
+      shareButton.disabled = false;
+      shareButton.textContent = "▶ 発行された証明証をX（旧Twitter）で共有する";
+      shareNote.textContent = "共有メニューからXを選択してください。非対応環境では画像を保存し、Xの投稿画面で手動で添付します。";
+    })
+    .catch((error) => {
+      console.error("証明証画像の作成に失敗しました", error);
+      shareButton.disabled = false;
+      shareButton.textContent = "証明証画像を再生成して共有";
+      shareNote.textContent = "画像を準備できませんでした。ボタンを押して再試行してください。";
+    });
+}
+
 function shareCertToX() {
+  if (!certificateShareFile) {
+    prepareCertificateShareImage();
+    return;
+  }
+
   const idText = document.getElementById("cert-id").textContent;
   const rankText = document.getElementById("cert-rank").textContent;
   const siteUrl = "https://tsukimasukima.github.io/indx.html/pass.html";
@@ -963,45 +1033,39 @@ function shareCertToX() {
       console.warn("画像共有APIの対応状況を確認できませんでした", error);
     }
   }
-  const fallbackWindow = supportsFileSharing ? null : window.open("about:blank", "_blank");
-
-  createResultImageFile("cert-capture-area", "certificate.png")
-    .then(async (imageFile) => {
-      if (supportsFileSharing) {
-        try {
-          await navigator.share({
-            files: [imageFile],
-            title: "専属モニター証明証",
-            text: shareText
-          });
-        } catch (error) {
-          if (error.name !== "AbortError") {
-            console.error("証明証画像の共有に失敗しました", error);
-            alert("証明証画像を共有できませんでした。もう一度お試しください。");
-          }
+  if (supportsFileSharing) {
+    try {
+      navigator.share({
+        files: [certificateShareFile],
+        title: "専属モニター証明証",
+        text: shareText
+      }).catch((error) => {
+        if (error.name !== "AbortError") {
+          console.error("証明証画像の共有に失敗しました", error);
+          alert("証明証画像を共有できませんでした。もう一度お試しください。");
         }
-        return;
-      }
+      });
+    } catch (error) {
+      console.error("証明証画像の共有に失敗しました", error);
+      alert("証明証画像を共有できませんでした。もう一度お試しください。");
+    }
+    return;
+  }
 
-      const imageUrl = URL.createObjectURL(imageFile);
-      const downloadLink = document.createElement("a");
-      downloadLink.download = imageFile.name;
-      downloadLink.href = imageUrl;
-      downloadLink.click();
-      window.setTimeout(() => URL.revokeObjectURL(imageUrl), 1000);
-      alert("証明証画像を保存し、Xの投稿画面を開きます。保存した画像を投稿に添付してください。");
-      if (fallbackWindow) {
-        fallbackWindow.opener = null;
-        fallbackWindow.location.href = xIntentUrl;
-      } else {
-        window.location.href = xIntentUrl;
-      }
-    })
-    .catch((error) => {
-      if (fallbackWindow) fallbackWindow.close();
-      console.error("証明証画像の作成に失敗しました", error);
-      alert("証明証画像を作成できませんでした。");
-    });
+  const fallbackWindow = window.open("about:blank", "_blank");
+  const imageUrl = URL.createObjectURL(certificateShareFile);
+  const downloadLink = document.createElement("a");
+  downloadLink.download = certificateShareFile.name;
+  downloadLink.href = imageUrl;
+  downloadLink.click();
+  window.setTimeout(() => URL.revokeObjectURL(imageUrl), 1000);
+  alert("証明証画像を保存し、Xの投稿画面を開きます。保存した画像を投稿に添付してください。");
+  if (fallbackWindow) {
+    fallbackWindow.opener = null;
+    fallbackWindow.location.href = xIntentUrl;
+  } else {
+    window.location.href = xIntentUrl;
+  }
 }
 
 async function createResultImageFile(elementId, filename) {

@@ -212,6 +212,11 @@
     display: grid;
     gap: 10px;
   }
+  .share-note {
+    margin: 0;
+    color: var(--text-sub);
+    font-size: 0.82rem;
+  }
   .action-buttons .btn-primary,
   .action-buttons .btn-secondary,
   .action-buttons .btn-save,
@@ -661,6 +666,7 @@
     </div>
     <div class="action-buttons">
       <button type="button" onclick="shareCertToX()" class="btn-share">▶ 発行された証明証をX（旧Twitter）で共有する</button>
+      <p class="share-note">対応端末では共有先からXを選択してください。非対応環境では画像を保存し、Xの投稿画面で手動で添付します。</p>
       <a id="complete-pv-btn" href="#" target="_blank" rel="noopener noreferrer" class="btn-primary">▶ 同期モニター「月街 綴」の記録映像（PV）へアクセス</a>
       <button type="button" onclick="location.reload()" class="btn-secondary">トップ画面へ戻る</button>
     </div>
@@ -773,23 +779,14 @@ questions.forEach((question, questionIndex) => {
 });
 
 async function saveResultImg(elementId, filename) {
-  const element = document.getElementById(elementId);
-  if (!element) return;
-  if (typeof html2canvas !== "function") {
-    alert("結果画像の保存ライブラリを読み込めませんでした。");
-    return;
-  }
-
   try {
-    const canvas = await html2canvas(element, {
-      backgroundColor: "#ffffff",
-      scale: 2,
-      useCORS: true
-    });
+    const imageFile = await createResultImageFile(elementId, filename);
+    const imageUrl = URL.createObjectURL(imageFile);
     const link = document.createElement("a");
-    link.download = filename;
-    link.href = canvas.toDataURL("image/png");
+    link.download = imageFile.name;
+    link.href = imageUrl;
     link.click();
+    window.setTimeout(() => URL.revokeObjectURL(imageUrl), 1000);
   } catch (error) {
     console.error("結果画像の保存に失敗しました", error);
     alert("結果画像の保存に失敗しました。");
@@ -948,8 +945,86 @@ function shareCertToX() {
   const rankText = document.getElementById("cert-rank").textContent;
   const siteUrl = "https://tsukimasukima.github.io/indx.html/pass.html";
   const shareText = `【専属モニター証明証 発行】\n個体ID：${idText}\n認定等級：${rankText}\n\n#エデン適応記録所\n${siteUrl}`;
+  const xIntentUrl = `https://x.com/intent/tweet?text=${encodeURIComponent(shareText)}`;
+  let supportsFileSharing = false;
+  if (
+    typeof navigator.share === "function" &&
+    typeof navigator.canShare === "function" &&
+    typeof File === "function"
+  ) {
+    try {
+      supportsFileSharing = navigator.canShare({
+        files: [new File([""], "certificate.png", { type: "image/png" })]
+      });
+    } catch (error) {
+      console.warn("画像共有APIの対応状況を確認できませんでした", error);
+    }
+  }
+  const fallbackWindow = supportsFileSharing ? null : window.open("about:blank", "_blank");
 
-  window.location.href = `https://x.com/intent/tweet?text=${encodeURIComponent(shareText)}`;
+  createResultImageFile("cert-capture-area", "certificate.png")
+    .then(async (imageFile) => {
+      if (supportsFileSharing) {
+        try {
+          await navigator.share({
+            files: [imageFile],
+            title: "専属モニター証明証",
+            text: shareText
+          });
+        } catch (error) {
+          if (error.name !== "AbortError") {
+            console.error("証明証画像の共有に失敗しました", error);
+            alert("証明証画像を共有できませんでした。もう一度お試しください。");
+          }
+        }
+        return;
+      }
+
+      const imageUrl = URL.createObjectURL(imageFile);
+      const downloadLink = document.createElement("a");
+      downloadLink.download = imageFile.name;
+      downloadLink.href = imageUrl;
+      downloadLink.click();
+      window.setTimeout(() => URL.revokeObjectURL(imageUrl), 1000);
+      alert("証明証画像を保存し、Xの投稿画面を開きます。保存した画像を投稿に添付してください。");
+      if (fallbackWindow) {
+        fallbackWindow.opener = null;
+        fallbackWindow.location.href = xIntentUrl;
+      } else {
+        window.location.href = xIntentUrl;
+      }
+    })
+    .catch((error) => {
+      if (fallbackWindow) fallbackWindow.close();
+      console.error("証明証画像の作成に失敗しました", error);
+      alert("証明証画像を作成できませんでした。");
+    });
+}
+
+async function createResultImageFile(elementId, filename) {
+  const element = document.getElementById(elementId);
+  if (!element) {
+    throw new Error(`結果画像の対象要素が見つかりません: ${elementId}`);
+  }
+  if (typeof html2canvas !== "function") {
+    throw new Error("結果画像の保存ライブラリを読み込めませんでした。");
+  }
+
+  const canvas = await html2canvas(element, {
+    backgroundColor: "#ffffff",
+    scale: 2,
+    useCORS: true
+  });
+  const imageBlob = await new Promise((resolve, reject) => {
+    canvas.toBlob((blob) => {
+      if (blob) {
+        resolve(blob);
+      } else {
+        reject(new Error("証明証画像をPNGに変換できませんでした。"));
+      }
+    }, "image/png");
+  });
+  return new File([imageBlob], filename, { type: "image/png" });
 }
 
 function shareFailToX() {

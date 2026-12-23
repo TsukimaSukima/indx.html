@@ -796,7 +796,6 @@ let currentResult = {
   id: "",
   type: "第1種　未承認薬品モニター",
   grade: "A",
-  rankLabel: "",
   rankPct: ""
 };
 let certificateShareFile = null;
@@ -869,7 +868,6 @@ function setAssessmentMetrics(isQualified) {
     currentResult.id = `EAPC-2027-${Math.floor(1000 + Math.random() * 9000)}`;
     currentResult.type = selectedJob ? selectedJob.title : "第1種　未承認薬品モニター";
     currentResult.grade = grade;
-    currentResult.rankLabel = `${grade}（報酬額 ${reward}）`;
     currentResult.rankPct = rank;
   } else {
     let reward;
@@ -964,7 +962,6 @@ function submitApplication() {
     currentResult.id,
     currentResult.type,
     name,
-    currentResult.rankLabel,
     currentResult.grade
   );
   document.getElementById("complete-pv-btn").href = PV_URL;
@@ -974,16 +971,16 @@ function submitApplication() {
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-function applyResultToCert(id, monitorType, userName, rankText, grade) {
+function applyResultToCert(id, monitorType, userName, grade) {
   const certificateImage = CERTIFICATE_IMAGES[grade];
   if (!certificateImage) {
     throw new Error(`証明証画像が設定されていない等級です: ${grade}`);
   }
   document.getElementById("cert-bg-image").src = certificateImage;
   document.getElementById("cert-id").textContent = id;
-  document.getElementById("cert-type").textContent = monitorType;
+  document.getElementById("cert-type").textContent = monitorType.replace(/モニター$/, "");
   document.getElementById("cert-name").textContent = userName || "－未申告－";
-  document.getElementById("cert-rank").textContent = rankText;
+  document.getElementById("cert-rank").textContent = grade;
 }
 
 function prepareCertificateShareImage() {
@@ -1136,9 +1133,9 @@ function resetExam() {
     id: "",
     type: "第1種　未承認薬品モニター",
     grade: "A",
-    rankLabel: "",
     rankPct: ""
   };
+  certificateShareFile = null;
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 

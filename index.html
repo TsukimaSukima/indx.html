@@ -540,6 +540,8 @@
       line-height: 1.5;
     }
     .job-title { font-size: 1.2rem; line-height: 1.45; text-wrap: pretty; }
+    .job-title-kind,
+    .job-title-name { display: block; }
     .action-buttons .btn-primary,
     .action-buttons .btn-secondary,
     .action-buttons .btn-save,
@@ -603,7 +605,7 @@
     <div id="capture-pass-area" class="result-card">
       <span class="result-badge badge-pass">審査結果：適性あり（QUALIFIED）</span>
       <div id="pass-code" style="font-size:0.85rem; color:#4a5568;">適合コード：EAPC-01</div>
-      <div class="job-title" id="pass-job-title">第1種：未承認薬品モニター</div>
+      <div class="job-title" id="pass-job-title"><span id="pass-job-kind" class="job-title-kind">第1種：</span><span id="pass-job-name" class="job-title-name">未承認薬品モニター</span></div>
       <p id="pass-job-desc" style="font-size:0.95rem;"></p>
       <div class="notice-box" style="background:#f0fff4; border-color:#48bb78; color:#22543d;">
         <strong>【特別報酬枠の対象です】</strong><br>
@@ -847,7 +849,7 @@ function setAssessmentMetrics(isQualified) {
 
     if (roll < 0.08) {
       grade = "S+";
-      reward = "1,500万円（特級同調枠）";
+      reward = "1,500万円";
       rank = "上位 0.1%";
     } else if (roll < 0.35) {
       grade = "S";
@@ -920,7 +922,9 @@ function evaluateExam() {
     const jobIndex = (answers.reduce((total, answer) => total + answer, 0) + age) % jobs.length;
     selectedJob = jobs[jobIndex];
     document.getElementById("pass-code").textContent = `適合コード：${selectedJob.code}（提携：${selectedJob.org}）`;
-    document.getElementById("pass-job-title").textContent = selectedJob.title;
+    const [jobKind, jobName] = selectedJob.title.split("：");
+    document.getElementById("pass-job-kind").textContent = jobKind ? `${jobKind}：` : selectedJob.title;
+    document.getElementById("pass-job-name").textContent = jobKind ? jobName : "";
     document.getElementById("pass-job-desc").textContent = selectedJob.desc;
     document.getElementById("pass-pv-btn").href = PV_URL;
     setAssessmentMetrics(true);
@@ -976,9 +980,13 @@ function applyResultToCert(id, monitorType, userName, grade) {
   if (!certificateImage) {
     throw new Error(`証明証画像が設定されていない等級です: ${grade}`);
   }
+  const certificateType = monitorType.match(/^第\d+種/);
+  if (!certificateType) {
+    throw new Error(`証明証の配属区分が不正です: ${monitorType}`);
+  }
   document.getElementById("cert-bg-image").src = certificateImage;
   document.getElementById("cert-id").textContent = id;
-  document.getElementById("cert-type").textContent = monitorType.replace(/モニター$/, "");
+  document.getElementById("cert-type").textContent = certificateType[0];
   document.getElementById("cert-name").textContent = userName || "－未申告－";
   document.getElementById("cert-rank").textContent = grade;
 }
@@ -1014,7 +1022,7 @@ function shareCertToX() {
   const idText = document.getElementById("cert-id").textContent;
   const rankText = document.getElementById("cert-rank").textContent;
   const siteUrl = "https://tsukimasukima.github.io/indx.html/pass.html";
-  const shareText = `【専属モニター証明証 発行】\n個体ID：${idText}\n認定等級：${rankText}\n\n#エデン適応記録所\n${siteUrl}`;
+  const shareText = `【専属モニター証明証 発行】\n個体ID：${idText}\n配属：${currentResult.type}\n認定等級：${rankText}\n\n#エデン適応記録所\n${siteUrl}`;
   const xIntentUrl = `https://x.com/intent/tweet?text=${encodeURIComponent(shareText)}`;
   let supportsFileSharing = false;
   if (

@@ -219,7 +219,6 @@
   }
   .action-buttons .btn-primary,
   .action-buttons .btn-secondary,
-  .action-buttons .btn-save,
   .action-buttons .btn-share {
     display: block;
     width: 100%;
@@ -262,12 +261,6 @@
   .action-buttons .btn-share:disabled {
     cursor: wait;
     opacity: 0.65;
-  }
-  .action-buttons .btn-save {
-    background: #38a169;
-    border: 1px solid #2f855a;
-    color: #fff;
-    cursor: pointer;
   }
   .cert-notice {
     font-size: 0.85rem;
@@ -341,34 +334,7 @@
     line-height: 1.85;
   }
   .reject-list li {
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .experience-box {
-    background: #f8fafc;
-    border: 1px solid var(--border);
-    border-top: 3px solid var(--primary);
-    padding: 18px;
-    margin-top: 24px;
-    border-radius: 4px;
-  }
-  .experience-tag {
-    display: inline-block;
-    background: var(--primary);
-    color: #fff;
-    font-size: 0.75rem;
-    padding: 3px 8px;
-    border-radius: 2px;
-    margin-bottom: 8px;
-  }
-  .experience-quote {
-    font-size: 0.9rem;
-    color: #2d3748;
-    background: #fff;
-    padding: 12px 14px;
-    border-left: 3px solid #a0aec0;
-    margin: 10px 0 14px;
+    overflow-wrap: anywhere;
   }
   .contract-log {
     background: #1a202c;
@@ -542,7 +508,6 @@
     .job-title { font-size: 1.2rem; line-height: 1.45; text-wrap: pretty; }
     .action-buttons .btn-primary,
     .action-buttons .btn-secondary,
-    .action-buttons .btn-save,
     .action-buttons .btn-share {
       padding: 13px 10px;
       font-size: 0.95rem;
@@ -551,12 +516,6 @@
       text-wrap: pretty;
     }
     .reject-list { font-size: clamp(10px, 3vw, 12px); line-height: 1.55; }
-    .reject-list li {
-      white-space: normal;
-      overflow-wrap: anywhere;
-    }
-    .experience-box { padding: 14px; }
-    .experience-quote { line-height: 1.65; text-wrap: pretty; }
     .cert-notice,
     .share-note,
     .disclaimer { line-height: 1.7; }
@@ -629,7 +588,7 @@
       <h2 style="color:var(--danger); border-color:var(--danger); margin-top:10px;">基準値未達のため選出対象外となりました</h2>
       <p style="font-size:0.9rem;">解析の結果、あなたの現在の精神構造には以下の要素が著しく不足しています。</p>
       <div id="reject-capture-area" class="reject-wrapper">
-        <img src="https://tsukimasukima.github.io/indx.html/hugoukakutuutisyoumeisyou.png" alt="不適合通知書" class="reject-bg">
+        <img src="hugoukaku.png" alt="不適合通知書" class="reject-bg">
         <ul id="reject-reasons-list" class="reject-list">
           <li id="reject-item-1">・現代常識への過度な適応</li>
           <li id="reject-item-2">・未知事象に対する危機回避反応の過剰</li>
@@ -637,14 +596,6 @@
         </ul>
       </div>
       <p style="font-weight:bold; font-size:0.95rem;">これらを自己修正、または補完してから再度お試しください。</p>
-      <div class="experience-box">
-        <span class="experience-tag">参考資料：現役モニター合格体験記</span>
-        <strong>第16種：特命・専属広報エージェント／月街 綴（大学生）</strong>
-        <blockquote class="experience-quote">
-          「最初は怪しいサイトかなと思ったんですけど、ダメ元で受けたらなぜか合格してしまいました（笑）。支給品も毎回すごく不思議なものばかりで、報酬も破格なので毎日充実してます！適性に落ちた人も、まずは僕の活動記録を観察してみてください！」
-        </blockquote>
-        <p>※あなたは現在「外部観察者」として、先行稼働中モニターの記録映像を閲覧することが許可されています。</p>
-      </div>
       <div class="assessment-box rejected">
         <p>参考査定額：<strong id="fail-reward">---</strong></p>
         <p>あなたは受験者全体の <strong id="fail-rank">---</strong> です</p>
@@ -652,9 +603,9 @@
     </div>
     <p class="system-warning">※システム規定により、原則として再審査は受け付けておりません。</p>
     <div class="action-buttons">
-      <button type="button" onclick="saveResultImg('capture-fail-area', 'rejected.png')" class="btn-save">📷 結果画像を保存（添付用）</button>
-      <a id="fail-pv-btn" href="#" target="_blank" rel="noopener noreferrer" class="btn-secondary">▶ 観察対象「月街 綴」の記録映像（PV）を観察する</a>
       <button type="button" id="share-fail-btn" class="btn-share" onclick="shareFailToX()">X（旧Twitter）で不適合通知を共有する</button>
+      <p class="share-note" id="fail-share-note">不適合通知画像を準備しています。</p>
+      <a id="fail-pv-btn" href="#" target="_blank" rel="noopener noreferrer" class="btn-secondary">▶ 観察対象「月街 綴」の記録映像（PV）を観察する</a>
     </div>
   </div>
 
@@ -799,6 +750,7 @@ let currentResult = {
   rankPct: ""
 };
 let certificateShareFile = null;
+let failShareFile = null;
 
 const qContainer = document.getElementById("questions-container");
 questions.forEach((question, questionIndex) => {
@@ -821,21 +773,6 @@ questions.forEach((question, questionIndex) => {
   item.append(text, options);
   qContainer.appendChild(item);
 });
-
-async function saveResultImg(elementId, filename) {
-  try {
-    const imageFile = await createResultImageFile(elementId, filename);
-    const imageUrl = URL.createObjectURL(imageFile);
-    const link = document.createElement("a");
-    link.download = imageFile.name;
-    link.href = imageUrl;
-    link.click();
-    window.setTimeout(() => URL.revokeObjectURL(imageUrl), 1000);
-  } catch (error) {
-    console.error("結果画像の保存に失敗しました", error);
-    alert("結果画像の保存に失敗しました。");
-  }
-}
 
 function setAssessmentMetrics(isQualified) {
   const roll = Math.random();
@@ -932,6 +869,7 @@ function evaluateExam() {
     document.getElementById("fail-pv-btn").href = PV_URL;
     setAssessmentMetrics(false);
     document.getElementById("step-fail").classList.remove("hidden");
+    prepareFailShareImage();
   }
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
@@ -1022,6 +960,10 @@ function shareCertToX() {
   const siteUrl = "https://tsukimasukima.github.io/indx.html/pass.html";
   const assignmentText = currentResult.type.replace("：", "");
   const shareText = `【専属モニター証明証 発行】\n個体ID：${idText}\n配属：${assignmentText}\n認定等級：${rankText}\n\n#エデン適応記録所\n${siteUrl}`;
+  shareImageToX(certificateShareFile, "専属モニター証明証", shareText);
+}
+
+function shareImageToX(imageFile, title, shareText) {
   const xIntentUrl = `https://x.com/intent/tweet?text=${encodeURIComponent(shareText)}`;
   let supportsFileSharing = false;
   if (
@@ -1031,7 +973,7 @@ function shareCertToX() {
   ) {
     try {
       supportsFileSharing = navigator.canShare({
-        files: [new File([""], "certificate.png", { type: "image/png" })]
+        files: [new File([""], imageFile.name, { type: "image/png" })]
       });
     } catch (error) {
       console.warn("画像共有APIの対応状況を確認できませんでした", error);
@@ -1040,30 +982,30 @@ function shareCertToX() {
   if (supportsFileSharing) {
     try {
       navigator.share({
-        files: [certificateShareFile],
-        title: "専属モニター証明証",
+        files: [imageFile],
+        title,
         text: shareText
       }).catch((error) => {
         if (error.name !== "AbortError") {
-          console.error("証明証画像の共有に失敗しました", error);
-          alert("証明証画像を共有できませんでした。もう一度お試しください。");
+          console.error("画像の共有に失敗しました", error);
+          alert("画像を共有できませんでした。もう一度お試しください。");
         }
       });
     } catch (error) {
-      console.error("証明証画像の共有に失敗しました", error);
-      alert("証明証画像を共有できませんでした。もう一度お試しください。");
+      console.error("画像の共有に失敗しました", error);
+      alert("画像を共有できませんでした。もう一度お試しください。");
     }
     return;
   }
 
   const fallbackWindow = window.open("about:blank", "_blank");
-  const imageUrl = URL.createObjectURL(certificateShareFile);
+  const imageUrl = URL.createObjectURL(imageFile);
   const downloadLink = document.createElement("a");
-  downloadLink.download = certificateShareFile.name;
+  downloadLink.download = imageFile.name;
   downloadLink.href = imageUrl;
   downloadLink.click();
   window.setTimeout(() => URL.revokeObjectURL(imageUrl), 1000);
-  alert("証明証画像を保存し、Xの投稿画面を開きます。保存した画像を投稿に添付してください。");
+  alert("画像を保存し、Xの投稿画面を開きます。保存した画像を投稿に添付してください。");
   if (fallbackWindow) {
     fallbackWindow.opener = null;
     fallbackWindow.location.href = xIntentUrl;
@@ -1078,8 +1020,23 @@ async function createResultImageFile(elementId, filename) {
     throw new Error(`結果画像の対象要素が見つかりません: ${elementId}`);
   }
   if (typeof html2canvas !== "function") {
-    throw new Error("結果画像の保存ライブラリを読み込めませんでした。");
+    throw new Error("結果画像の作成ライブラリを読み込めませんでした。");
   }
+
+  await Promise.all(Array.from(element.querySelectorAll("img"), (image) => {
+    if (image.complete) {
+      return image.naturalWidth > 0
+        ? Promise.resolve()
+        : Promise.reject(new Error(`結果画像内の画像を読み込めませんでした: ${image.src}`));
+    }
+
+    return new Promise((resolve, reject) => {
+      image.addEventListener("load", resolve, { once: true });
+      image.addEventListener("error", () => {
+        reject(new Error(`結果画像内の画像を読み込めませんでした: ${image.src}`));
+      }, { once: true });
+    });
+  }));
 
   const canvas = await html2canvas(element, {
     backgroundColor: "#ffffff",
@@ -1091,7 +1048,7 @@ async function createResultImageFile(elementId, filename) {
       if (blob) {
         resolve(blob);
       } else {
-        reject(new Error("証明証画像をPNGに変換できませんでした。"));
+        reject(new Error("結果画像をPNGに変換できませんでした。"));
       }
     }, "image/png");
   });
@@ -1099,6 +1056,11 @@ async function createResultImageFile(elementId, filename) {
 }
 
 function shareFailToX() {
+  if (!failShareFile) {
+    prepareFailShareImage();
+    return;
+  }
+
   const reward = document.getElementById("fail-reward").textContent;
   const rank = document.getElementById("fail-rank").textContent;
   const reasons = Array.from(
@@ -1108,7 +1070,30 @@ function shareFailToX() {
   const rejectUrl = "https://tsukimasukima.github.io/indx.html/reject.html";
   const shareText = `【審査結果：不適格】\n参考査定額：${reward}\nあなたは受験者全体の「${rank}」です。\n不足条項：\n${reasons.join("\n")}\n\n#エデン適応記録所\n${rejectUrl}`;
 
-  window.location.href = `https://x.com/intent/tweet?text=${encodeURIComponent(shareText)}`;
+  shareImageToX(failShareFile, "審査結果：不適格", shareText);
+}
+
+function prepareFailShareImage() {
+  const shareButton = document.getElementById("share-fail-btn");
+  const shareNote = document.getElementById("fail-share-note");
+  failShareFile = null;
+  shareButton.disabled = true;
+  shareButton.textContent = "不適合通知画像を準備しています…";
+  shareNote.textContent = "不適合通知画像を準備しています。";
+
+  createResultImageFile("capture-fail-area", "rejected.png")
+    .then((imageFile) => {
+      failShareFile = imageFile;
+      shareButton.disabled = false;
+      shareButton.textContent = "X（旧Twitter）で不適合通知を共有する";
+      shareNote.textContent = "共有メニューからXを選択してください。共有に未対応の場合は画像を保存し、投稿画面で手動で添付します。";
+    })
+    .catch((error) => {
+      console.error("不適合通知画像の作成に失敗しました", error);
+      shareButton.disabled = false;
+      shareButton.textContent = "不適合通知画像を再生成して共有";
+      shareNote.textContent = "画像を準備できませんでした。ボタンを押して再試行してください。";
+    });
 }
 
 function applyReasonsToRejectCard(missingItems) {
@@ -1143,6 +1128,7 @@ function resetExam() {
     rankPct: ""
   };
   certificateShareFile = null;
+  failShareFile = null;
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 

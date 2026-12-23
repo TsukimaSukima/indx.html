@@ -9,8 +9,8 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="対環境適応推進公社｜専属モニター適性審査システム">
 <meta property="og:description" content="エデン新興経済域 認定外郭団体による一次スクリーニング。あなたに適性はありますか？">
-<meta property="og:image" content="https://tsukimasukima.github.io/indx.html/sinnsasyoumeisyougazou.png">
-<meta name="twitter:image" content="https://tsukimasukima.github.io/indx.html/sinnsasyoumeisyougazou.png">
+<meta property="og:image" content="https://tsukimasukima.github.io/indx.html/cert-certificate.png">
+<meta name="twitter:image" content="https://tsukimasukima.github.io/indx.html/cert-certificate.png">
 <meta property="og:url" content="https://tsukimasukima.github.io/indx.html/">
 <style>
   :root {
@@ -420,18 +420,18 @@
     left: 53.5%;
   }
   .pos-id {
-    top: 28.5%;
+    top: 30.5%;
   }
   .pos-type {
-    top: 38.0%;
+    top: 39.8%;
   }
   .pos-name {
-    top: 47.5%;
+    top: 49.2%;
     background: #ffffff;
     padding-right: 12px;
   }
   .pos-rank {
-    top: 57.0%;
+    top: 58.5%;
   }
   footer {
     background: #e2e8f0;
@@ -653,7 +653,7 @@
       </ul>
     </div>
     <div id="cert-capture-area" class="cert-wrapper">
-      <img src="https://tsukimasukima.github.io/indx.html/sinnsasyoumeisyougazou.png" alt="専属モニター証明証" class="cert-bg">
+      <img id="cert-bg-image" src="https://tsukimasukima.github.io/indx.html/cert-certificate.png" alt="専属モニター証明証" class="cert-bg">
       <div id="cert-id" class="cert-text pos-id">EAPC-2027-0000</div>
       <div id="cert-type" class="cert-text pos-type">第1種　未承認薬品モニター</div>
       <div id="cert-name" class="cert-text pos-name">－未申告－</div>
@@ -698,6 +698,11 @@
 <script>
 // PV公開後、ここにYouTubeのPV URLを設定してください。
 const PV_URL = "https://www.youtube.com/";
+const CERTIFICATE_IMAGES = {
+  A: "goukakua.png",
+  S: "goukakus.png",
+  "S+": "goukakusp.png"
+};
 const questions = [
   { q: "Q1. 説明書の読めない高額な支給品が自宅に届いた場合、どうしますか？", opts: ["すぐ開封して試す", "成分や構造を調べる", "誰かに相談・共有する", "放置して様子を見る"] },
   { q: "Q2. 1分以上の長い文章や動画を見る際、どのように感じますか？", opts: ["倍速・スキップが必須", "結論だけ先に知りたい", "じっくり考察したい", "特に苦にならない"] },
@@ -740,6 +745,7 @@ let modalTrigger = null;
 let currentResult = {
   id: "",
   type: "第1種　未承認薬品モニター",
+  grade: "A",
   rankLabel: "",
   rankPct: ""
 };
@@ -796,17 +802,20 @@ function setAssessmentMetrics(isQualified) {
   if (isQualified) {
     let reward;
     let rank;
-    const isRare = roll < 0.08;
+    let grade;
 
-    if (isRare) {
+    if (roll < 0.08) {
+      grade = "S+";
       reward = "1,500万円（特級同調枠）";
       rank = "上位 0.1%";
     } else if (roll < 0.35) {
+      grade = "S";
       const amount = (Math.floor(Math.random() * 5) + 5) * 100;
       const pct = (Math.random() * 1.2 + 0.2).toFixed(1);
       reward = `${amount}万円`;
       rank = `上位 ${pct}%`;
     } else {
+      grade = "A";
       const amount = (Math.floor(Math.random() * 7) + 3) * 50;
       const pct = (Math.random() * 3.4 + 1.5).toFixed(1);
       reward = `${amount}万円`;
@@ -817,7 +826,8 @@ function setAssessmentMetrics(isQualified) {
     document.getElementById("pass-rank").textContent = rank;
     currentResult.id = `EAPC-2027-${Math.floor(1000 + Math.random() * 9000)}`;
     currentResult.type = selectedJob ? selectedJob.title : "第1種　未承認薬品モニター";
-    currentResult.rankLabel = `${isRare ? "S+" : "A"}（報酬額 ${reward}）`;
+    currentResult.grade = grade;
+    currentResult.rankLabel = `${grade}（報酬額 ${reward}）`;
     currentResult.rankPct = rank;
   } else {
     let reward;
@@ -912,7 +922,8 @@ function submitApplication() {
     currentResult.id,
     currentResult.type,
     name,
-    currentResult.rankLabel
+    currentResult.rankLabel,
+    currentResult.grade
   );
   document.getElementById("complete-pv-btn").href = PV_URL;
   document.getElementById("step-apply").classList.add("hidden");
@@ -920,7 +931,12 @@ function submitApplication() {
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-function applyResultToCert(id, monitorType, userName, rankText) {
+function applyResultToCert(id, monitorType, userName, rankText, grade) {
+  const certificateImage = CERTIFICATE_IMAGES[grade];
+  if (!certificateImage) {
+    throw new Error(`証明証画像が設定されていない等級です: ${grade}`);
+  }
+  document.getElementById("cert-bg-image").src = certificateImage;
   document.getElementById("cert-id").textContent = id;
   document.getElementById("cert-type").textContent = monitorType;
   document.getElementById("cert-name").textContent = userName || "－未申告－";
@@ -977,6 +993,7 @@ function resetExam() {
   currentResult = {
     id: "",
     type: "第1種　未承認薬品モニター",
+    grade: "A",
     rankLabel: "",
     rankPct: ""
   };

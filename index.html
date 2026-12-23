@@ -540,8 +540,6 @@
       line-height: 1.5;
     }
     .job-title { font-size: 1.2rem; line-height: 1.45; text-wrap: pretty; }
-    .job-title-kind,
-    .job-title-name { display: block; }
     .action-buttons .btn-primary,
     .action-buttons .btn-secondary,
     .action-buttons .btn-save,
@@ -605,7 +603,7 @@
     <div id="capture-pass-area" class="result-card">
       <span class="result-badge badge-pass">審査結果：適性あり（QUALIFIED）</span>
       <div id="pass-code" style="font-size:0.85rem; color:#4a5568;">適合コード：EAPC-01</div>
-      <div class="job-title" id="pass-job-title"><span id="pass-job-kind" class="job-title-kind">第1種：</span><span id="pass-job-name" class="job-title-name">未承認薬品モニター</span></div>
+      <div class="job-title" id="pass-job-title"><span id="pass-job-kind">第1種：</span><br><span id="pass-job-name">未承認薬品モニター</span></div>
       <p id="pass-job-desc" style="font-size:0.95rem;"></p>
       <div class="notice-box" style="background:#f0fff4; border-color:#48bb78; color:#22543d;">
         <strong>【特別報酬枠の対象です】</strong><br>
@@ -706,9 +704,9 @@
     <div id="cert-capture-area" class="cert-wrapper">
       <img id="cert-bg-image" src="https://tsukimasukima.github.io/indx.html/cert-certificate.png" alt="専属モニター証明証" class="cert-bg">
       <div id="cert-id" class="cert-text pos-id">EAPC-2027-0000</div>
-      <div id="cert-type" class="cert-text pos-type">第1種　未承認薬品モニター</div>
+      <div id="cert-type" class="cert-text pos-type">第1種</div>
       <div id="cert-name" class="cert-text pos-name">－未申告－</div>
-      <div id="cert-rank" class="cert-text pos-rank">A（報酬額 300万円）</div>
+      <div id="cert-rank" class="cert-text pos-rank">A</div>
     </div>
     <div class="action-buttons">
       <button type="button" id="share-cert-btn" onclick="shareCertToX()" class="btn-share">▶ 発行された証明証をX（旧Twitter）で共有する</button>
@@ -1022,7 +1020,8 @@ function shareCertToX() {
   const idText = document.getElementById("cert-id").textContent;
   const rankText = document.getElementById("cert-rank").textContent;
   const siteUrl = "https://tsukimasukima.github.io/indx.html/pass.html";
-  const shareText = `【専属モニター証明証 発行】\n個体ID：${idText}\n配属：${currentResult.type}\n認定等級：${rankText}\n\n#エデン適応記録所\n${siteUrl}`;
+  const assignmentText = currentResult.type.replace("：", "");
+  const shareText = `【専属モニター証明証 発行】\n個体ID：${idText}\n配属：${assignmentText}\n認定等級：${rankText}\n\n#エデン適応記録所\n${siteUrl}`;
   const xIntentUrl = `https://x.com/intent/tweet?text=${encodeURIComponent(shareText)}`;
   let supportsFileSharing = false;
   if (

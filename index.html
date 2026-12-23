@@ -321,8 +321,8 @@
   .reject-list {
     position: absolute;
     top: 38%;
-    left: 36.5%;
-    width: 58%;
+    left: 29.2%;
+    width: 63%;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -331,7 +331,7 @@
     font-family: "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
     font-weight: bold;
     font-size: clamp(11px, 2.5vw, 15px);
-    line-height: 1.85;
+    line-height: 1.6;
   }
   .reject-list li {
     overflow-wrap: anywhere;
@@ -515,7 +515,11 @@
       line-height: 1.5;
       text-wrap: pretty;
     }
-    .reject-list { font-size: clamp(10px, 3vw, 12px); line-height: 1.55; }
+    .reject-list {
+      top: 35%;
+      font-size: clamp(10px, 3vw, 12px);
+      line-height: 1.45;
+    }
     .cert-notice,
     .share-note,
     .disclaimer { line-height: 1.7; }
@@ -570,7 +574,7 @@
       </div>
       <div class="assessment-box qualified">
         <p>査定報酬額：<strong id="pass-reward">---</strong></p>
-        <p>あなたは受験者全体の <strong id="pass-rank">---</strong> です</p>
+        <p>あなたは受験者全体のうち<strong id="pass-rank">---</strong>に当てはまります</p>
       </div>
     </div>
     <p class="cert-notice" style="color:#000000;">
@@ -578,7 +582,7 @@
     </p>
     <div class="action-buttons">
       <a href="#contract-section" class="btn-primary" onclick="showApplyForm(); return false;">▶ 仮契約手続きへ進み、証明証を発行する</a>
-      <a id="pass-pv-btn" href="#" target="_blank" rel="noopener noreferrer" class="btn-secondary">▶ 同期モニター「月街 綴」の観察記録映像（PV）を見る</a>
+      <a id="pass-pv-btn" href="#" target="_blank" rel="noopener noreferrer" class="btn-secondary">合格者（配属：第16種）の広報動画を見る</a>
     </div>
   </div>
 
@@ -598,14 +602,14 @@
       <p style="font-weight:bold; font-size:0.95rem;">これらを自己修正、または補完してから再度お試しください。</p>
       <div class="assessment-box rejected">
         <p>参考査定額：<strong id="fail-reward">---</strong></p>
-        <p>あなたは受験者全体の <strong id="fail-rank">---</strong> です</p>
+        <p>あなたは受験者全体のうち<strong id="fail-rank">---</strong>に当てはまります</p>
       </div>
     </div>
     <p class="system-warning">※システム規定により、原則として再審査は受け付けておりません。</p>
     <div class="action-buttons">
       <button type="button" id="share-fail-btn" class="btn-share" onclick="shareFailToX()">X（旧Twitter）で不適合通知を共有する</button>
       <p class="share-note" id="fail-share-note">不適合通知画像を準備しています。</p>
-      <a id="fail-pv-btn" href="#" target="_blank" rel="noopener noreferrer" class="btn-secondary">▶ 観察対象「月街 綴」の記録映像（PV）を観察する</a>
+      <a id="fail-pv-btn" href="#" target="_blank" rel="noopener noreferrer" class="btn-secondary">合格者（配属：第16種）の広報動画を見る</a>
     </div>
   </div>
 
@@ -662,7 +666,7 @@
     <div class="action-buttons">
       <button type="button" id="share-cert-btn" onclick="shareCertToX()" class="btn-share">▶ 発行された証明証をX（旧Twitter）で共有する</button>
       <p class="share-note" id="cert-share-note">共有メニューからXを選択してください。非対応環境では画像を保存し、Xの投稿画面で手動で添付します。</p>
-      <a id="complete-pv-btn" href="#" target="_blank" rel="noopener noreferrer" class="btn-primary">▶ 同期モニター「月街 綴」の記録映像（PV）へアクセス</a>
+      <a id="complete-pv-btn" href="#" target="_blank" rel="noopener noreferrer" class="btn-primary">合格者（配属：第16種）の広報動画を見る</a>
       <button type="button" onclick="location.reload()" class="btn-secondary">トップ画面へ戻る</button>
     </div>
   </div>
@@ -785,19 +789,19 @@ function setAssessmentMetrics(isQualified) {
     if (roll < 0.08) {
       grade = "S+";
       reward = "1,500万円";
-      rank = "上位 0.1%";
+      rank = "0.1%";
     } else if (roll < 0.35) {
       grade = "S";
       const amount = (Math.floor(Math.random() * 5) + 5) * 100;
       const pct = (Math.random() * 1.2 + 0.2).toFixed(1);
       reward = `${amount}万円`;
-      rank = `上位 ${pct}%`;
+      rank = `${pct}%`;
     } else {
       grade = "A";
       const amount = (Math.floor(Math.random() * 7) + 3) * 50;
       const pct = (Math.random() * 3.4 + 1.5).toFixed(1);
       reward = `${amount}万円`;
-      rank = `上位 ${pct}%`;
+      rank = `${pct}%`;
     }
 
     document.getElementById("pass-reward").textContent = reward;
@@ -813,18 +817,18 @@ function setAssessmentMetrics(isQualified) {
     if (roll < 0.18) {
       const amount = (Math.floor(Math.random() * 12) + 3) * 1000;
       const pct = (Math.random() * 14.8 + 5.1).toFixed(1);
-      reward = `${amount.toLocaleString()}円（基準値まであと僅か）`;
-      rank = `上位 ${pct}%`;
+      reward = `${amount.toLocaleString()}円`;
+      rank = `${pct}%`;
     } else if (roll < 0.78) {
       const amount = (Math.floor(Math.random() * 15) + 1) * 100;
       const pct = (Math.random() * 59.9 + 20.0).toFixed(1);
       reward = `${amount.toLocaleString()}円`;
-      rank = `上位 ${pct}%`;
+      rank = `${pct}%`;
     } else {
       const amount = (Math.floor(Math.random() * 8) + 1) * 10;
       const pct = (Math.random() * 19.8 + 80.0).toFixed(1);
-      reward = `${amount}円（廃棄サンプル水準）`;
-      rank = `上位 ${pct}%`;
+      reward = `${amount}円`;
+      rank = `${pct}%`;
     }
 
     document.getElementById("fail-reward").textContent = reward;
@@ -1068,7 +1072,7 @@ function shareFailToX() {
     (item) => item.textContent.trim()
   );
   const rejectUrl = "https://tsukimasukima.github.io/indx.html/reject.html";
-  const shareText = `【審査結果：不適格】\n参考査定額：${reward}\nあなたは受験者全体の「${rank}」です。\n不足条項：\n${reasons.join("\n")}\n\n#エデン適応記録所\n${rejectUrl}`;
+  const shareText = `【審査結果：不適格】\n参考査定額：${reward}\nあなたは受験者全体のうち${rank}に当てはまります。\n不足条項：\n${reasons.join("\n")}\n\n#エデン適応記録所\n${rejectUrl}`;
 
   shareImageToX(failShareFile, "審査結果：不適格", shareText);
 }
